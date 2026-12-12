@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Data Structures & Algorithms</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --board-bg: #0b1120;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --node-v-bg: #312e81;
+            --node-p-bg: #4338ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            color: #818cf8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: #273549;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px 30px;
+            gap: 25px;
+        }
+
+        .workspace-area {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+      /* Controls Panel Redesign */
+        .controls-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .action-group:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .group-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #818cf8;
+        }
+
+        .group-label.danger {
+            color: #f87171;
+        }
+
+        .group-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .input-with-btns, .btns-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .divider-v {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+            margin: 0 4px;
+        }
+
+        input[type="text"] {
+            background: #0f172a;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            width: 140px;
+        }
+
+        input[type="text"]:focus {
+            border-color: #818cf8;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-primary-light {
+            background: #3730a3;
+            color: #e0e7ff;
+            border: 1px solid #4338ca;
+        }
+        .btn-primary-light:hover { background: var(--primary); color: white; }
+
+        .btn-danger { background: var(--danger-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        .btn-danger-outline {
+            background: transparent;
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+        .btn-danger-outline:hover { background: var(--danger); color: white; }
+
+        .btn-secondary { background: #334155; color: white; }
+        .btn-secondary:hover { background: #475569; }
+
+        .clear-btn {
+            margin-left: auto;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .file-upload-btn {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-upload-btn input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        /* Visualization Board */
+        /* Dynamic Scale Variable */
+        :root {
+            --node-scale: 1;
+        }
+
+        /* Visualization Board */
+        .board-card {
+            background: var(--board-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 320px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* تسمح بالنودز أنها تلتف وتنزل سطر جديد مثل رسمتك */
+        .linked-list-canvas {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px 0;
+            padding: 10px;
+            width: 100%;
+        }
+
+        .head-pointer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 8px;
+            font-weight: 700;
+            color: #818cf8;
+            font-family: 'Fira Code', monospace;
+            transform: scale(var(--node-scale));
+            transform-origin: center;
+            transition: transform 0.3s ease;
+        }
+
+        .head-pointer span { font-size: 13px; }
+        .head-arrow { font-size: 16px; }
+
+        /* حاوية النود تخضع للحجم الديناميكي */
+        .node-wrapper {
+            display: flex;
+            align-items: center;
+            transform: scale(var(--node-scale));
+            transform-origin: left center;
+            transition: all 0.35s ease;
+        }
+
+        .node-box {
+            display: flex;
+            border: 2px solid #6366f1;
+            border-radius: 8px;
+            background: #1e1b4b;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .node-val {
+            background: var(--node-v-bg);
+            padding: 10px 16px;
+            font-weight: 700;
+            color: #e0e7ff;
+            min-width: 44px;
+            text-align: center;
+            border-right: 2px solid #6366f1;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+        }
+
+        .node-ptr {
+            background: var(--node-p-bg);
+            padding: 10px 12px;
+            font-size: 11px;
+            color: #c7d2fe;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .arrow {
+            display: flex;
+            align-items: center;
+            color: #64748b;
+            font-size: 20px;
+            padding: 0 8px;
+            font-weight: bold;
+        }
+
+        .null-badge {
+            background: #1e293b;
+            border: 2px dashed #475569;
+            color: #94a3b8;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            transform: scale(var(--node-scale));
+            transform-origin: left center;
+        }
+
+        /* أنيميشن الظهور من الأسفل والصعود للأعلى */
+        .node-rising {
+            animation: riseUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            border-color: #10b981 !important;
+        }
+
+        @keyframes riseUp {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(0.7);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* أنيميشن الشطب الأحمر للحذف */
+        .node-deleting {
+            border-color: #ef4444 !important;
+            background: #7f1d1d !important;
+            transform: scale(0.85);
+            transition: all 0.4s ease;
+        }
+
+        .node-deleting::after {
+            content: "✖";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #ff4d4d;
+            font-weight: 900;
+            z-index: 10;
+        }
+        /* Sidebar Panels */
+        .info-panel {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .complexity-badge {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .complexity-val {
+            font-family: 'Fira Code', monospace;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .code-box {
+            background: #0b1120;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+        }
+
+        /* TA Notes (Arabic font) */
+        .notes-content {
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #cbd5e1;
+            direction: rtl;
+            text-align: right;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* الحاوية التي تجمع النود والرقم الطائر */
+        .node-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* الرقم الطائر فوق النود */
+        .node-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: #38bdf8;
+            font-family: 'Fira Code', monospace;
+            background: rgba(56, 189, 248, 0.12);
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            letter-spacing: 0.5px;
+        }
+
+        /* تحديث خانة المؤشر لتستوعب الرقم */
+        .node-ptr {
+            background: var(--node-p-bg);
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #e0e7ff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            min-width: 32px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo">
+            <span>💻</span> Learn Data structures & Algorithms
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('linked-list')">Linked List</button>
+            <button class="tab-btn" onclick="location.href='stack.html'">Stack</button>
+            <button class="tab-btn" onclick="location.href='queue.html'">Queue</button>
+            <button class="tab-btn" onclick="location.href='tree.html'">Binary Tree</button>
+            <button class="tab-btn" onclick="switchTab('search')">Algorithms</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="main-container">
+
+        <div class="workspace-area">
+
+            <!-- Controls Panel -->
+           <div class="controls-card">
+    
+    <!-- 1. Insertion Group -->
+    <div class="action-group">
+        <span class="group-label">➕ INSERT OPERATIONS</span>
+        <div class="group-content">
+            <div class="input-with-btns">
+                <input type="text" id="nodeValue" placeholder="Value (e.g. 10)" value="10">
+                <button class="btn btn-primary" onclick="insertBeginning()">At Beginning</button>
+                <button class="btn btn-primary" onclick="insertEnd()">At End</button>
+            </div>
+            <div class="divider-v"></div>
+            <div class="input-with-btns">
+                <input type="text" id="targetValue" placeholder="Target Node (e.g. 10)">
+                <button class="btn btn-primary-light" onclick="insertAfter()">Insert After</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Deletion Group -->
+    <div class="action-group">
+        <span class="group-label danger">🗑️ DELETE OPERATIONS</span>
+        <div class="group-content">
+            <div class="btns-row">
+                <button class="btn btn-danger" onclick="deleteBeginning()">Delete Beginning</button>
+                <button class="btn btn-danger" onclick="deleteEnd()">Delete End</button>
+            </div>
+            <div class="divider-v"></div>
+            <div class="input-with-btns">
+                <input type="text" id="deleteTargetValue" placeholder="Target Node">
+                <button class="btn btn-danger-outline" onclick="deleteAfter()">Delete After</button>
+            </div>
+            <button class="btn btn-secondary clear-btn" onclick="clearList()">Clear All</button>
+        </div>
+    </div>
+
+    <!-- 3. File & Data Tools -->
+    <div class="action-group file-group">
+        <span class="group-label"> DATA MANAGEMENT</span>
+        <div class="group-content">
+            <button class="btn btn-secondary" onclick="downloadSampleFile()">
+                 Download Sample Data (.csv)
+            </button>
+            <div class="file-upload-btn">
+                <button class="btn btn-secondary"> Upload CSV / Excel</button>
+                <input type="file" id="csvFileInput" accept=".csv, .txt" onchange="handleFileUpload(event)">
+            </div>
+            <span class="hint-text">Tip: Download sample CSV and upload it to test instantly!</span>
+        </div>
+    </div>
+
+</div>
+            <!-- Visualization Canvas -->
+            <div class="board-card">
+                <div class="linked-list-canvas" id="listCanvas"></div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar: TA Notes & Complexity -->
+        <div class="info-panel">
+
+            <!-- TA Notes (Arabic) -->
+            <div class="info-card">
+                <h3>The explanation (Notes)</h3>
+                <div class="notes-content" id="taNotes">
+                     القائمة مهيأة حالياً كـ <b>Singly Linked List</b>.<br>
+                    كل عقدة تتكون من جزئين:
+                    <br>• <b>[ V ]</b> : يحمل القيمة (Data).
+                    <br>• <b>[ P ]</b> : مؤشر (Pointer) يشير للعنوان التالي.
+                    <br>• المؤشر <b>head</b> يشير دائماً لأول عنصر، ونهاية القائمة تشير إلى <b>nullptr</b>.
+                </div>
+            </div>
+
+            <!-- Complexity -->
+            <div class="info-card">
+                <h3>⏱️ Operation Complexity</h3>
+                <div class="complexity-badge">
+                    <span>Time Complexity:</span>
+                    <span class="complexity-val" id="timeComplexity">O(1)</span>
+                </div>
+                <div class="complexity-badge">
+                    <span>Space Complexity:</span>
+                    <span class="complexity-val" id="spaceComplexity">O(1)</span>
+                </div>
+            </div>
+
+            <!-- C++ Code Snippet -->
+            <div class="info-card">
+                <h3>💻 C++ Implementation</h3>
+                <div class="code-box" id="cppCode">
+struct Node {
+    int data;
+    Node* next;
+};
+Node* head = nullptr;
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        let linkedList = ["10", "20", "30"];
+        const delay = ms => new Promise(res => setTimeout(res, ms));
+
+        renderList();
+
+        // 1. حساب الحجم الديناميكي (كلما زاد العدد يصغر الحجم، وكلما قل يكبر)
+        function updateDynamicScale() {
+            const count = linkedList.length;
+            let scale = 1;
+            if (count > 5) {
+                // يصغر بمقدار 4% عن كل نود إضافية، وبحد أقصى يصغر لـ 0.68
+                scale = Math.max(0.68, 1 - (count - 5) * 0.04);
+            }
+            document.documentElement.style.setProperty('--node-scale', scale);
+        }
+
+        function renderList(animatingIndex = -1, isDelete = false) {
+            updateDynamicScale();
+            const canvas = document.getElementById('listCanvas');
+            canvas.innerHTML = '';
+
+            if (linkedList.length === 0) {
+                canvas.innerHTML = `
+                    <div class="head-pointer">
+                        <span>head</span>
+                        <div class="head-arrow">↓</div>
+                    </div>
+                    <div class="null-badge">nullptr (Empty List)</div>
+                `;
+                return;
+            }
+
+            const headDiv = document.createElement('div');
+            headDiv.className = 'head-pointer';
+            headDiv.innerHTML = `<span>head</span><div class="head-arrow">→</div>`;
+            canvas.appendChild(headDiv);
+
+            linkedList.forEach((val, index) => {
+                const nodeWrapper = document.createElement('div');
+                nodeWrapper.className = 'node-wrapper';
+
+                let extraClass = "";
+                if (index === animatingIndex) {
+                    extraClass = isDelete ? "node-deleting" : "node-rising";
+                }
+
+                // حساب مؤشر الـ Next: إما رقم النود القادمة أو null لآخر نود
+                const nextPointerText = (index === linkedList.length - 1) ? "null" : `#${index + 2}`;
+
+                nodeWrapper.innerHTML = `
+                    <div class="node-container">
+                        <!-- الرقم الطائر فوق النود -->
+                        <span class="node-tag">Node #${index + 1}</span>
+                        
+                        <div class="node-box ${extraClass}">
+                            <div class="node-val">${val}</div>
+                            <!-- خانة الـ P أصبحت تعرض عنوان النود التالية -->
+                            <div class="node-ptr" title="Points to: ${nextPointerText}">${nextPointerText}</div>
+                        </div>
+                    </div>
+                    <div class="arrow">──►</div>
+                `;
+                canvas.appendChild(nodeWrapper);
+            });
+
+            const nullBadge = document.createElement('div');
+            nullBadge.className = 'null-badge';
+            nullBadge.innerText = 'nullptr';
+            canvas.appendChild(nullBadge);
+        }
+
+        // 2. إضافة من البداية مع صعود النود من الأسفل
+        function insertBeginning() {
+            const input = document.getElementById('nodeValue');
+            const val = input.value.trim();
+            if (!val) return;
+
+            linkedList.unshift(val);
+            renderList(0, false); // تظهر من تحت وتصعد
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الإضافة في البداية (Insert Beginning):</b><br>
+                1. إنشاء نود جديدة [${val} | P] وصعودها في الذاكرة.<br>
+                2. توجيه مؤشرها للـ head القديم.<br>
+                3. تعيين head ليشير للنود الجديدة مباشرة.
+            `;
+            document.getElementById('timeComplexity').innerText = "O(1)";
+            document.getElementById('spaceComplexity').innerText = "O(1)";
+            document.getElementById('cppCode').innerText = 
+`void insertBeginning(int val) {
+    Node* newNode = new Node();
+    newNode->data = val;
+    newNode->next = head;
+    head = newNode;
+}`;
+        }
+
+        // 3. إضافة في النهاية
+        function insertEnd() {
+            const input = document.getElementById('nodeValue');
+            const val = input.value.trim();
+            if (!val) return;
+
+            linkedList.push(val);
+            renderList(linkedList.length - 1, false);
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الإضافة في النهاية (Insert End):</b><br>
+                1. إنشاء نود جديدة [${val} | nullptr].<br>
+                2. المرور بالمؤشر لآخر القائمة.<br>
+                3. ربط النود الأخيرة بالنود الجديدة.
+            `;
+            document.getElementById('timeComplexity').innerText = "O(n)";
+            document.getElementById('spaceComplexity').innerText = "O(1)";
+            document.getElementById('cppCode').innerText = 
+`void insertEnd(int val) {
+    Node* newNode = new Node();
+    newNode->data = val;
+    newNode->next = nullptr;
+    if(!head) { head = newNode; return; }
+    Node* temp = head;
+    while(temp->next != nullptr) temp = temp->next;
+    temp->next = newNode;
+}`;
+        }
+
+        // 4. إضافة بعد نود
+        function insertAfter() {
+            const target = document.getElementById('targetValue').value.trim();
+            const val = document.getElementById('nodeValue').value.trim();
+            if (!target || !val) {
+                alert("Please enter both Value and Target Node!");
+                return;
+            }
+
+            const index = linkedList.indexOf(target);
+            if (index === -1) {
+                alert("Target node not found!");
+                return;
+            }
+
+            linkedList.splice(index + 1, 0, val);
+            renderList(index + 1, false);
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الإضافة بعد نود (Insert After):</b><br>
+                1. إيجاد النود (${target}).<br>
+                2. إنشاء نود جديدة وصعودها في السلسلة.<br>
+                3. تعديل الروابط لتشمل النود الجديدة بينهما.<br>
+                4. النود السابقه -> ل الجديده -> ل التاليه.
+            `;
+            document.getElementById('timeComplexity').innerText = "O(n)";
+            document.getElementById('cppCode').innerText = 
+`void insertAfter(Node* prevNode, int val) {
+    if(!prevNode) return;
+    Node* newNode = new Node();
+    newNode->data = val;
+    newNode->next = prevNode->next;
+    prevNode->next = newNode;
+}`;
+        }
+
+        // 5. الحذف من البداية مع الشطب ثم تكبير الحجم تدريجياً
+        function deleteBeginning() {
+            if (linkedList.length === 0) return;
+            renderList(0, true);
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الحذف من البداية (Delete Beginning):</b><br>
+                1. شطب النود الأولى وتحريرها من الذاكرة.<br>
+                2. تحريك مؤشر head للعنصر الذي يليه.
+            `;
+
+            setTimeout(() => {
+                linkedList.shift();
+                renderList();
+            }, 500);
+
+            document.getElementById('timeComplexity').innerText = "O(1)";
+        }
+
+        // 6. الحذف من النهاية
+        function deleteEnd() {
+            if (linkedList.length === 0) return;
+            renderList(linkedList.length - 1, true);
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الحذف من النهاية (Delete End):</b><br>
+                1. الوصول للنود الأخيرة وشطبها.<br>
+                2. تحويل مؤشر ما قبل الأخيرة لـ nullptr.
+            `;
+
+            setTimeout(() => {
+                linkedList.pop();
+                renderList();
+            }, 500);
+
+            document.getElementById('timeComplexity').innerText = "O(n)";
+        }
+
+        // 7. الحذف بعد نود
+        function deleteAfter() {
+            const target = document.getElementById('deleteTargetValue').value.trim();
+            const index = linkedList.indexOf(target);
+            if (index === -1 || index === linkedList.length - 1) {
+                alert("No node exists after this target to delete!");
+                return;
+            }
+
+            renderList(index + 1, true);
+
+            document.getElementById('taNotes').innerHTML = `
+                <b>خطوات الحذف بعد نود (Delete After):</b><br>
+                1. شطب النود التي تلي (${target}).<br>
+                2. إعادة ربط السلسلة متجاوزة النود المحذوفة.
+            `;
+
+            setTimeout(() => {
+                linkedList.splice(index + 1, 1);
+                renderList();
+            }, 500);
+
+            document.getElementById('timeComplexity').innerText = "O(n)";
+        }
+
+        function clearList() {
+            linkedList = [];
+            renderList();
+        }
+
+        function downloadSampleFile() {
+            const sampleData = "Values\n10\n20\n30\n40\n50\n60\n70\n80";
+            const blob = new Blob([sampleData], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "sample_data.csv";
+            link.click();
+        }
+
+        // 8. الرفع المتسلسل كالفيديو (Sequential Upload)
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const text = e.target.result;
+                const rows = text.split(/\r?\n/).map(r => r.trim()).filter(r => r.length > 0);
+                
+                if (rows.length > 0 && rows[0].toLowerCase() === 'values') {
+                    rows.shift();
+                }
+
+                if (rows.length > 0) {
+                    linkedList = [];
+                    renderList();
+
+                    document.getElementById('taNotes').innerHTML = `
+                        <b>جاري بناء الـ Linked List خطوة بخطوة...</b><br>
+                        يتم الآن حجز النودز في الذاكرة وربط المؤشرات تتابعياً.
+                    `;
+
+                    // نزول النودز وراء بعض بفارق زمني كالفيديو
+                    for (let i = 0; i < rows.length; i++) {
+                        linkedList.push(rows[i]);
+                        renderList(linkedList.length - 1, false);
+                        await delay(400); // سرعة الحركة بين كل نود والأخرى
+                    }
+
+                    document.getElementById('taNotes').innerHTML = `
+                        <b>تم بناء السلسلة بنجاح!</b><br>
+                        تم إدراج ${rows.length} نود وربطها بالكامل بـ nullptr في النهاية.
+                    `;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            if(tab !== 'linked-list') {
+                alert(tab.toUpperCase() + " section is coming next!");
+            }
+        }
+    </script>
+</body>
+</html>
