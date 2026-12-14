@@ -12,7 +12,7 @@ struct tree
     }
 };
 class bst{
-  public:
+  private:
   tree * root;
   tree * insert(tree * node,int v){
     if(node == nullptr) return new tree(v);
@@ -59,5 +59,75 @@ class bst{
    }
    return node;
   }
-  
+  public:
+  void inorder( tree * node){
+    if(node == nullptr)return;
+    inorder(node->left);
+    cout << node->data <<" ";
+    inorder(node ->right);
+  }
+  void preorder(tree*node){
+    if(node == nullptr)return;
+    cout << node->data<<" ";
+    preorder(node->left);
+    preorder(node->right);
+  }
+  void postorder(tree*node){
+    if(node == nullptr)return;
+    postorder(node->left);
+    postorder(node->right);
+    cout << node->data<<" ";
+  }
+  void destroyTree(tree* node) {
+    if (node == nullptr) return;
+    destroyTree(node->left);
+    destroyTree(node->right);
+    delete node;
+  }
+  bst(){
+    root = nullptr;
+  }
+  void insert_h(int v){
+    root = insert(root,v);
+    cout <<v <<" is inserted\n";
+  }
+  void search_h(int key){
+    int steps =0;
+    bool found = search(root,key,steps);
+    if(found){
+      cout <<key <<" is found in "<<steps<<" comparisons\n";
+    }
+    else cout << key <<" is not found\n";
+  }
+  void delete_node(int key){
+    root = delete_h(root,key);
+    cout <<key <<" is deleted\n";
+  }
+  void display_in(){
+    cout <<"IN Order -> ";
+    inorder(root);
+    cout <<"\n";
+  }
+  void display_post(){
+    cout <<"Post-Order -> ";
+    postorder(root);
+    cout <<"\n";
+  }
+  void display_pre(){
+    cout <<"Pre-Order -> ";
+    preorder(root);
+    cout <<"\n";
+  }
+  ~bst(){
+    destroyTree(root);
+  }
 };
+int main(){
+ bst t;
+ t.insert_h(10);
+ t.insert_h(20);
+ t.insert_h(25);
+ t.insert_h(5);
+ t.display_in();
+}
+

@@ -3,910 +3,564 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binary Search Tree Visualizer | Learn Data Structures & Algorithms</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Binary Search Tree | DSA Studio</title>
+    <link rel="stylesheet" href="styles.css">
     <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --primary-glow: rgba(99, 102, 241, 0.4);
-            --bg-color: #0b1120;
-            --panel-bg: #131c31;
-            --board-bg: #070d19;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #23314d;
-            --danger: #ef4444;
-            --danger-bg: rgba(239, 68, 68, 0.15);
-            --accent-cyan: #38bdf8;
-            --accent-green: #10b981;
+        #treeSvg { width: 100%; height: 340px; display: block; }
+        .tree-node-group { cursor: pointer; }
+        .tree-node-group:hover circle { stroke: var(--accent) !important; stroke-width: 3px; }
+        .traversal-bar {
+            width: 100%; background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px 14px; margin-top: 10px;
+            display: flex; flex-direction: column; gap: 8px;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
-
-        /* Header */
-        header {
-            background: var(--panel-bg);
-            border-bottom: 1px solid var(--border-color);
-            padding: 14px 28px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo { font-size: 19px; font-weight: 800; color: #818cf8; display: flex; align-items: center; gap: 10px; }
-        .nav-tabs { display: flex; gap: 8px; }
-
-        .tab-btn {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            padding: 7px 15px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 13px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-block;
-        }
-
-        .tab-btn:hover { color: var(--text-main); background: #1e293b; }
-        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 0 12px var(--primary-glow); }
-
-        /* Main Workspace Layout */
-        .main-container {
-            display: flex;
-            flex: 1;
-            padding: 20px 28px;
-            gap: 22px;
-        }
-
-        .workspace-area {
-            flex: 3;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        /* Controls Panel */
-        .controls-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-
-        .action-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .action-group:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .group-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .group-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            color: #818cf8;
-            font-family: 'Fira Code', monospace;
-        }
-
-        .group-content {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .input-with-btns {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .divider-v {
-            width: 1px;
-            height: 24px;
-            background: var(--border-color);
-            margin: 0 4px;
-        }
-
-        input[type="number"] {
-            background: #090e1a;
-            color: white;
-            border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            outline: none;
-            width: 120px;
-            font-family: 'Fira Code', monospace;
-            transition: all 0.2s;
-        }
-
-        input[type="number"]:focus {
-            border-color: #818cf8;
-            box-shadow: 0 0 8px rgba(129, 140, 248, 0.3);
-        }
-
-        .btn {
-            padding: 8px 14px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
-
-        .btn-cyan { background: #0284c7; color: white; }
-        .btn-cyan:hover { background: #0369a1; transform: translateY(-1px); }
-
-        .btn-danger { background: var(--danger-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-        .btn-danger:hover { background: var(--danger); color: white; }
-
-        .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid var(--border-color); }
-        .btn-secondary:hover { background: #273549; color: white; }
-
-        .clear-btn { margin-left: auto; }
-        .hint-text { font-size: 12px; color: var(--text-muted); }
-
-        .file-upload-btn { position: relative; overflow: hidden; display: inline-block; }
-        .file-upload-btn input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-
-        /* Visualization Board */
-        .board-card {
-            background: var(--board-bg);
-            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-            background-size: 20px 20px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            flex: 1;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 420px;
-            position: relative;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
-            overflow: hidden;
-        }
-
-        #treeSvg {
-            width: 100%;
-            height: 380px;
-            display: block;
-        }
-
-        /* Traversal Result Card (Auto-wrap) */
-        .tree-traversal-bar {
-            width: 100%;
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-
-        .traversal-title-badge {
-            background: var(--primary);
-            color: white;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 6px;
-            white-space: nowrap;
-            letter-spacing: 0.6px;
-            font-family: 'Fira Code', monospace;
-            box-shadow: 0 0 8px var(--primary-glow);
-        }
-
-        .traversal-chips-container {
-            display: flex;
-            flex-wrap: wrap; /* النزول لسطر جديد تلقائياً */
-            align-items: center;
-            gap: 8px 10px;
-            width: 100%;
-        }
-
-        .traversal-chip {
-            background: #090e1a;
-            color: var(--accent-cyan);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-family: 'Fira Code', monospace;
-            font-weight: 700;
-            font-size: 13px;
-            display: inline-flex;
-            align-items: center;
-            animation: popIn 0.3s ease-out;
-            box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
-        }
-
-        .traversal-arrow {
-            color: #64748b;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        /* Sidebar Panels */
-        .info-panel {
-            flex: 1.25;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .info-card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 18px 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-
-        .info-card h3 {
-            font-size: 14px;
-            color: var(--text-main);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-        }
-
-        .complexity-badge {
-            display: flex;
-            justify-content: space-between;
-            background: #090e1a;
-            border: 1px solid var(--border-color);
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-
-        .complexity-val {
-            font-family: 'Fira Code', monospace;
-            font-weight: 700;
-            color: var(--accent-cyan);
-        }
-
-        .code-box {
-            background: #070d19;
-            color: #e2e8f0;
-            padding: 14px;
-            border-radius: 8px;
-            font-family: 'Fira Code', monospace;
-            font-size: 12px;
-            line-height: 1.6;
-            overflow-x: auto;
-            border: 1px solid var(--border-color);
-        }
-
-        .notes-content {
-            font-family: 'Cairo', sans-serif;
-            font-size: 13.5px;
-            line-height: 1.8;
-            color: #cbd5e1;
-            direction: rtl;
-            text-align: right;
+        .traversal-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+        .t-chip {
+            background: var(--bg-subtle); color: var(--accent); border: 1px solid var(--border);
+            border-radius: 5px; padding: 3px 9px; font-family: 'JetBrains Mono', monospace;
+            font-weight: 700; font-size: 12.5px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Header Navigation -->
-    <header>
-        <div class="logo"><span>💻</span> Learn Data Structures & Algorithms</div>
-        <div class="nav-tabs">
-            <a href="GUI.html" class="tab-btn">Linked List</a>
-            <a href="stack.html" class="tab-btn">Stack</a>
-            <a href="queue.html" class="tab-btn">Queue</a>
-            <a href="tree.html" class="tab-btn active">Binary Tree</a>
-            <a href="#" class="tab-btn" onclick="alert('Sorting & Algorithms section is next!')">Algorithms</a>
-        </div>
-    </header>
+    <aside class="app-sidebar" id="appSidebar"></aside>
 
-    <div class="main-container">
-        <!-- Main Workspace -->
-        <div class="workspace-area">
-
-            <!-- Controls Panel -->
-            <div class="controls-card">
-                
-                <!-- 1. BST Core Operations -->
-                <div class="action-group">
-                    <div class="group-header">
-                        <span class="group-label">🌳 BST OPERATIONS (Left &lt; Root &le; Right)</span>
-                        <button class="btn btn-secondary clear-btn" onclick="clearTree()">Clear Tree 🗑️</button>
-                    </div>
-                    <div class="group-content">
-                        <div class="input-with-btns">
-                            <input type="number" id="nodeValue" placeholder="Value (e.g. 25)" value="25">
-                            <button class="btn btn-primary" onclick="insertNodeBtn()">➕ Insert</button>
-                        </div>
-                        <div class="divider-v"></div>
-                        <div class="input-with-btns">
-                            <input type="number" id="searchValue" placeholder="Search (e.g. 15)" style="width: 110px;">
-                            <button class="btn btn-cyan" onclick="searchNodeBtn()">Search</button>
-                        </div>
-                        <div class="divider-v"></div>
-                        <div class="input-with-btns">
-                            <input type="number" id="deleteValue" placeholder="Target..." style="width: 100px;">
-                            <button class="btn btn-danger" onclick="deleteNodeBtn()">🗑️ Delete</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Tree Traversals -->
-                <div class="action-group">
-                    <span class="group-label">🔄 TREE TRAVERSALS </span>
-                    <div class="group-content">
-                        <button class="btn btn-secondary" onclick="runInOrder()">In-Order (Sorted)</button>
-                        <button class="btn btn-secondary" onclick="runPreOrder()">Pre-Order (Root-L-R)</button>
-                        <button class="btn btn-secondary" onclick="runPostOrder()">Post-Order (L-R-Root)</button>
-                    </div>
-                </div>
-
-                <!-- 3. Data File Management -->
-                <div class="action-group">
-                    <span class="group-label">DATA MANAGEMENT</span>
-                    <div class="group-content">
-                        <button class="btn btn-secondary" onclick="downloadSampleFile()">Download Sample (.csv)</button>
-                        <div class="file-upload-btn">
-                            <button class="btn btn-secondary">Upload Numbers to Tree</button>
-                            <input type="file" id="csvFileInput" accept=".csv, .txt" onchange="handleFileUploadTree(event)">
-                        </div>
-                        <span class="hint-text">Numbers automatically build and balance the tree!</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Visualization Board -->
-            <div class="board-card">
-                <svg id="treeSvg"></svg>
-            </div>
-
-            <!-- Traversal Output Bar -->
-            <div class="tree-traversal-bar">
-                <span class="traversal-title-badge" id="traversalTitle">TRAVERSAL</span>
-                <div class="traversal-chips-container" id="traversalChips">
-                    <span style="color:#64748b; font-size:12px;">Click any traversal button above to trace!</span>
+    <div class="app-content">
+        <div class="top-subbar">
+            <div class="page-title-group">
+                <h1 class="page-title">Binary Search Tree (BST)</h1>
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="btnModeLab" onclick="switchViewMode('lab')">Interactive Lab</button>
+                    <button class="mode-tab" id="btnModeGuide" onclick="switchViewMode('guide')">Concept & Theory Guide</button>
                 </div>
             </div>
-
+            <div class="telemetry-group">
+                <div class="stat-chip">Nodes: <b id="statNodes">7</b></div>
+                <div class="stat-chip">Root: <b id="statRoot">20</b></div>
+                <div class="stat-chip">Height: <b id="statHeight">3</b></div>
+            </div>
         </div>
 
-        <!-- Sidebar: TA Notes & Complexity -->
-        <div class="info-panel">
-            <div class="info-card">
-                <h3>The explanation (Notes)</h3>
-                <div class="notes-content" id="taNotes">
-                    أهلاً بك في <b>Binary Search Tree (BST)</b>!<br>
-                    • الشجرة الثنائية لها عقدة عليا تسمى <b>Root</b>، وكل عقدة لها ابنان كحد أقصى.<br>
-                    • <b>قاعدة الـ Bainary search tree :</b><br>
-                    - أي قيمة أصغر تذهب يساراً (Left).<br>
-                    - أي قيمة أكبر أو تساوي تذهب يميناً (Right).
+        <!-- LAB VIEW -->
+        <div class="workspace-grid" id="labView">
+            <div class="lab-main">
+                <div class="card">
+                    <div class="controls-bar">
+                        <div class="control-block">
+                            <span class="control-label">Value & BST Actions</span>
+                            <div class="control-group">
+                                <input type="number" id="nodeValue" class="input-field" placeholder="Value" value="25">
+                                <button class="btn btn-primary" onclick="insertNodeBtn()">Insert</button>
+                                <button class="btn btn-outline" onclick="searchNodeBtn()">Search</button>
+                                <button class="btn btn-outline" onclick="clearTree()">Clear</button>
+                            </div>
+                        </div>
+                        <div class="controls-divider"></div>
+                        <div class="control-block">
+                            <span class="control-label">Traversals</span>
+                            <div class="control-group">
+                                <button class="btn btn-outline" onclick="runInOrder()">In-Order</button>
+                                <button class="btn btn-outline" onclick="runPreOrder()">Pre-Order</button>
+                                <button class="btn btn-outline" onclick="runPostOrder()">Post-Order</button>
+                            </div>
+                        </div>
+                        <div class="controls-divider"></div>
+                        <div class="control-block">
+                            <span class="control-label">Dataset</span>
+                            <div class="control-group">
+                                <button class="btn btn-outline" onclick="downloadSampleFile()">Sample CSV</button>
+                                <div class="file-upload-btn">
+                                    <button class="btn btn-outline">Import CSV</button>
+                                    <input type="file" id="csvFileInput" accept=".csv, .txt" onchange="handleFileUploadTree(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="board-card">
+                    <div class="complexity-banner" id="complexityBanner">
+                        <span id="complexityStepText">Tracing operation...</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="step-badge" id="complexityStepBadge">Step 1</span>
+                            <button class="btn btn-outline btn-sm" onclick="closeComplexityBanner()">Close</button>
+                        </div>
+                    </div>
+
+                    <div class="board-stage" style="padding: 10px 0;">
+                        <svg id="treeSvg"></svg>
+                    </div>
+
+                    <div class="traversal-bar">
+                        <div style="font-size:11px; font-weight:700; color:var(--text-muted); font-family:'JetBrains Mono';" id="traversalTitle">TRAVERSAL OUTPUT</div>
+                        <div class="traversal-chips" id="traversalChips">
+                            <span style="font-size:12px; color:var(--text-muted);">Select a traversal button above to animate path...</span>
+                        </div>
+                    </div>
+
+                    <div class="board-footer" style="margin-top:10px;">
+                        <span>Click any node directly to Delete it from the tree.</span>
+                        <span class="trace-log" id="traceLog">Ready — BST initialized</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="info-card">
-                <h3>⏱️ Operation Complexity</h3>
-                <div class="complexity-badge">
-                    <span>Average Time:</span>
-                    <span class="complexity-val" id="timeComplexity">O(log n)</span>
+            <div class="lab-sidebar">
+                <div class="card">
+                    <div class="card-title"><span>Explanation Notes (ملاحظات الشرح)</span></div>
+                    <div class="notes-content" id="taNotes">
+                        أهلاً بك في شجرة البحث الثنائية <b>BST</b> 🌳!<br>
+                        • القاعدة الذهبية: أي رقم <b>أصغر</b> يروح شمال، وأي رقم <b>أكبر أو يساوي</b> يروح يمين.<br>
+                        • عشان تمسح أي نود، <b>اضغط عليها بالماوس مباشرة</b>!
+                    </div>
                 </div>
-                <div class="complexity-badge">
-                    <span>Worst Case Time:</span>
-                    <span class="complexity-val" id="worstComplexity">O(n)</span>
-                </div>
-                <div class="complexity-badge">
-                    <span>Space Complexity:</span>
-                    <span class="complexity-val">O(n)</span>
-                </div>
-            </div>
 
-            <div class="info-card">
-                <h3>💻 C++ Implementation</h3>
-                <div class="code-box" id="cppCode">
-struct TreeNode {
+                <div class="card">
+                    <div class="card-title">
+                        <span>Operation Complexity</span>
+                        <button class="btn btn-outline btn-sm" onclick="explainComplexity()">Explain Complexity</button>
+                    </div>
+                    <div class="complexity-row"><span>Average Time</span><span class="complexity-val" id="timeComplexity">O(log n)</span></div>
+                    <div class="complexity-row" style="margin-bottom:0;"><span>Worst Case (Skewed)</span><span class="complexity-val" id="worstComplexity">O(n)</span></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span>C++ Implementation</span></div>
+                    <div class="code-box" id="cppCode">struct tree {
     int data;
-    TreeNode* left;
-    TreeNode* right;
-    TreeNode(int val) : data(val), left(nullptr), right(nullptr) {}
-};
-TreeNode* root = nullptr;
+    tree *left, *right;
+};</div>
                 </div>
+            </div>
+        </div>
+
+        <!-- CONCEPT & THEORY GUIDE -->
+        <div class="guide-container" id="guideView">
+            <div class="guide-card">
+                <h3>مصطلحات الشجرة الأساسية (Lecture 7)</h3>
+                <ul>
+                    <li><b>Root:</b> العقدة العليا في قمة الشجرة (Indegree = 0).</li>
+                    <li><b>Leaf Node:</b> عقدة في الأطراف ملهاش أي أبناء (Outdegree = 0).</li>
+                    <li><b>Siblings:</b> عقد ليها نفس الأب وفي نفس المستوى (Level).</li>
+                    <li><b>Height:</b> أطول مسار من الـ Root لحد أبعد ورقة + 1.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>طرق قراءة الشجرة (Traversals)</h3>
+                <ul>
+                    <li><b>Pre-Order:</b> Root ➔ Left ➔ Right</li>
+                    <li><b>In-Order:</b> Left ➔ Root ➔ Right <i>(في الـ BST بتطبع الأرقام مرتبة تصاعدياً!)</i></li>
+                    <li><b>Post-Order:</b> Left ➔ Right ➔ Root</li>
+                </ul>
+            </div>
+
+            <div class="guide-card" style="grid-column: span 2;">
+                <h3>حالات الحذف الثلاثة في الـ BST (Deletion Cases)</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:10px;">
+                    <div style="background:var(--bg-subtle); padding:12px; border-radius:8px;">
+                        <b style="color:var(--accent);">1. Leaf (ملهاش أبناء)</b>
+                        <p style="font-size:13px; margin-top:4px;">بتمسحها فوراً بـ <code>delete</code> وتخلي الأب يشاور على <code>nullptr</code>.</p>
+                    </div>
+                    <div style="background:var(--bg-subtle); padding:12px; border-radius:8px;">
+                        <b style="color:var(--accent);">2. One Child (ابن واحد)</b>
+                        <p style="font-size:13px; margin-top:4px;">بنحذف النود وابنها بيطلع ياخد مكانها مباشرة.</p>
+                    </div>
+                    <div style="background:var(--bg-subtle); padding:12px; border-radius:8px;">
+                        <b style="color:var(--accent);">3. Two Children (ابنان)</b>
+                        <p style="font-size:13px; margin-top:4px;">بنجيب <b>أكبر قيمة في الفرع الأيسر (Inorder Predecessor)</b> نحطها مكان المحذوفة عشان ترتيب الشجرة يفضل مظبوط!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-card">
+                <h3>جدول الكومبلكسيتي (Big-O Cheat Sheet)</h3>
+                <table class="guide-table">
+                    <tr><th>Operation</th><th>Average</th><th>Worst (Skewed)</th></tr>
+                    <tr><td>Search / Insert / Delete</td><td><b>O(log n)</b></td><td><b>O(n)</b></td></tr>
+                    <tr><td>Traversals</td><td><b>O(n)</b></td><td><b>O(n)</b></td></tr>
+                </table>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
-   <script>
-        // عداد لإعطاء كل نود بطاقة هوية فريدة (Unique ID)
-        let uniqueIdCounter = 0;
+    <!-- Click-on-Node Popover -->
+    <div class="node-popover" id="nodePopover">
+        <div class="popover-header" id="popoverTitle">Node (20)</div>
+        <button class="popover-btn danger" onclick="popoverDeleteTreeNode()">Delete this node</button>
+    </div>
 
+    <script src="common.js"></script>
+    <script>
+        document.getElementById('appSidebar').innerHTML = buildSidebarHTML('tree');
+
+        let uniqueId = 0;
         class BSTNode {
             constructor(val) {
-                this.id = ++uniqueIdCounter; // هوية فريدة خاصة بهذه النود وحدها
+                this.id = ++uniqueId;
                 this.val = val;
                 this.left = null;
                 this.right = null;
-                this.x = 0;
-                this.y = 0;
+                this.x = 0; this.y = 0;
             }
         }
 
         let root = null;
         let isAnimating = false;
         let lastInsertedId = null;
-        const delay = ms => new Promise(res => setTimeout(res, ms));
+        let selectedNode = null;
+        let lastSearchTarget = 15;
 
-        // شجرة تجريبية
-        [20, 10, 30, 5, 15, 25, 40].forEach(v => root = insertBST(root, v));
-        renderTree();
+        function convertJsonToTree(obj) {
+            if (!obj) return null;
+            const n = new BSTNode(obj.val);
+            n.left = convertJsonToTree(obj.left);
+            n.right = convertJsonToTree(obj.right);
+            return n;
+        }
 
-        // 1. الإدخال وتتبع الـ ID
-        function insertBST(node, val) {
-            if (!node) {
-                const newNode = new BSTNode(val);
-                lastInsertedId = newNode.id; // حفظ هوية النود الجديدة لإضاءتها وحدها
-                return newNode;
-            }
-            if (val < node.val) node.left = insertBST(node.left, val);
-            else node.right = insertBST(node.right, val);
+        (async function init() {
+            const data = await callCppBackend('/bst/state');
+            if (data) root = convertJsonToTree(data);
+            else [20, 10, 30, 5, 15, 25, 40].forEach(v => root = insertLocalBST(root, v));
+            renderTree();
+        })();
+
+        function insertLocalBST(node, val) {
+            if (!node) { const n = new BSTNode(val); lastInsertedId = n.id; return n; }
+            if (val < node.val) node.left = insertLocalBST(node.left, val);
+            else node.right = insertLocalBST(node.right, val);
             return node;
         }
 
-        function countNodes(node) {
-            if (!node) return 0;
-            return 1 + countNodes(node.left) + countNodes(node.right);
+        function countNodes(n) { return n ? 1 + countNodes(n.left) + countNodes(n.right) : 0; }
+        function getHeight(n) { return n ? 1 + Math.max(getHeight(n.left), getHeight(n.right)) : 0; }
+
+        function updateTelemetry() {
+            document.getElementById('statNodes').innerText = countNodes(root);
+            document.getElementById('statRoot').innerText = root ? root.val : 'null';
+            document.getElementById('statHeight').innerText = getHeight(root);
         }
 
-        function assignCoordinates(node, x, y, spread) {
+        function assignCoords(node, x, y, spread) {
             if (!node) return;
-            node.x = x;
-            node.y = y;
-
-            const nextSpread = spread * 0.52;
-            const yGap = 65;
-
-            if (node.left) assignCoordinates(node.left, x - spread, y + yGap, nextSpread);
-            if (node.right) assignCoordinates(node.right, x + spread, y + yGap, nextSpread);
+            node.x = x; node.y = y;
+            if (node.left) assignCoords(node.left, x - spread, y + 62, spread * 0.52);
+            if (node.right) assignCoords(node.right, x + spread, y + 62, spread * 0.52);
         }
 
-        function getTreeBounds(node) {
+        function getBounds(node) {
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
             function scan(n) {
                 if (!n) return;
-                minX = Math.min(minX, n.x);
-                maxX = Math.max(maxX, n.x);
-                minY = Math.min(minY, n.y);
-                maxY = Math.max(maxY, n.y);
-                scan(n.left);
-                scan(n.right);
+                minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
+                minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+                scan(n.left); scan(n.right);
             }
             scan(node);
             return { minX, maxX, minY, maxY };
         }
 
-        // 2. دالة الرسم تعتمد الآن على (highlightedId) بدلاً من القيمة لمنع إضاءة المكرر!
-        function renderTree(highlightedId = null, activeColor = "#38bdf8", isDelete = false) {
+        function renderTree(highlightId = null, highlightType = 'visit') {
+            updateTelemetry();
             const svg = document.getElementById('treeSvg');
-            if (!svg) return;
             svg.innerHTML = '';
+            if (!root) { svg.setAttribute("viewBox", "0 0 600 300"); return; }
 
-            if (!root) {
-                svg.setAttribute("viewBox", "0 0 600 350");
-                return;
-            }
-
-            assignCoordinates(root, 500, 50, 160);
-
-            const bounds = getTreeBounds(root);
-            const padding = 55;
-            const width = Math.max(450, (bounds.maxX - bounds.minX) + padding * 2);
-            const height = Math.max(300, (bounds.maxY - bounds.minY) + padding * 2);
-            const startX = bounds.minX - padding;
-            const startY = bounds.minY - padding;
-
-            svg.setAttribute("viewBox", `${startX} ${startY} ${width} ${height}`);
+            assignCoords(root, 500, 45, 160);
+            const b = getBounds(root);
+            const pad = 50;
+            svg.setAttribute("viewBox", `${b.minX - pad} ${b.minY - pad} ${Math.max(420, b.maxX - b.minX + pad * 2)} ${Math.max(260, b.maxY - b.minY + pad * 2)}`);
 
             const total = countNodes(root);
-            let radius = 20;
-            let fontSize = 12;
-            if (total > 7) {
-                radius = Math.max(13, 20 - (total - 7) * 0.45);
-                fontSize = Math.max(9, 12 - (total - 7) * 0.25);
+            const radius = total > 7 ? Math.max(13, 20 - (total - 7) * 0.45) : 20;
+            const fontSize = total > 7 ? Math.max(9.5, 12.5 - (total - 7) * 0.25) : 12.5;
+
+            function drawLines(n) {
+                if (!n) return;
+                [n.left, n.right].forEach(c => {
+                    if (c) {
+                        const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        l.setAttribute("x1", n.x); l.setAttribute("y1", n.y);
+                        l.setAttribute("x2", c.x); l.setAttribute("y2", c.y);
+                        l.setAttribute("stroke", "var(--border)"); l.setAttribute("stroke-width", "2");
+                        svg.appendChild(l);
+                        drawLines(c);
+                    }
+                });
             }
 
-            drawLines(root, svg);
-            drawNodes(root, svg, highlightedId, activeColor, radius, fontSize, isDelete);
+            function drawNodes(n) {
+                if (!n) return;
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("class", "tree-node-group clickable-node");
+                g.onclick = (e) => openTreeNodeMenu(e, n);
+
+                const isH = (n.id === highlightId);
+                let fill = "var(--bg-surface)";
+                let stroke = n === root ? "var(--accent)" : "var(--border)";
+                let textFill = "var(--text-primary)";
+
+                if (isH) {
+                    if (highlightType === 'delete') { fill = "#fee2e2"; stroke = "#dc2626"; textFill = "#dc2626"; }
+                    else if (highlightType === 'insert' || highlightType === 'found') { fill = "#dcfce7"; stroke = "#059669"; textFill = "#047857"; }
+                    else if (highlightType === 'replace') { fill = "#fef3c7"; stroke = "#d97706"; textFill = "#b45309"; }
+                    else { fill = "#2563eb"; stroke = "#1d4ed8"; textFill = "#ffffff"; }
+                }
+
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", radius);
+                c.setAttribute("fill", fill); c.setAttribute("stroke", stroke);
+                c.setAttribute("stroke-width", isH || n === root ? "2.5" : "1.8");
+                g.appendChild(c);
+
+                const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                t.setAttribute("x", n.x); t.setAttribute("y", n.y + fontSize / 2.8);
+                t.setAttribute("text-anchor", "middle"); t.setAttribute("fill", textFill);
+                t.setAttribute("font-size", `${fontSize}px`); t.setAttribute("font-weight", "700");
+                t.setAttribute("font-family", "'JetBrains Mono', monospace");
+                t.textContent = n.val;
+                g.appendChild(t);
+
+                if (isH && highlightType === 'delete') {
+                    const xm = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    xm.setAttribute("x", n.x); xm.setAttribute("y", n.y + radius * 0.45);
+                    xm.setAttribute("text-anchor", "middle"); xm.setAttribute("fill", "var(--danger)");
+                    xm.setAttribute("font-size", `${radius * 1.4}px`); xm.setAttribute("font-weight", "900");
+                    xm.textContent = "×";
+                    g.appendChild(xm);
+                }
+
+                svg.appendChild(g);
+                drawNodes(n.left);
+                drawNodes(n.right);
+            }
+
+            drawLines(root);
+            drawNodes(root);
         }
 
-        function drawLines(node, svg) {
-            if (!node) return;
-            if (node.left) {
-                drawLine(node.x, node.y, node.left.x, node.left.y, svg);
-                drawLines(node.left, svg);
-            }
-            if (node.right) {
-                drawLine(node.x, node.y, node.right.x, node.right.y, svg);
-                drawLines(node.right, svg);
-            }
-        }
-
-        function drawLine(x1, y1, x2, y2, svg) {
-            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            line.setAttribute("x1", x1); line.setAttribute("y1", y1);
-            line.setAttribute("x2", x2); line.setAttribute("y2", y2);
-            line.setAttribute("stroke", "#334155");
-            line.setAttribute("stroke-width", "2.5");
-            svg.appendChild(line);
-        }
-
-        // فحص النود بالـ ID الخاص بها فقط!
-        function drawNodes(node, svg, highlightedId, activeColor, radius, fontSize, isDelete = false) {
-            if (!node) return;
-
-            const isHighlighted = (node.id === highlightedId); // فحص دقيق بالهوية الفريدة
-
-            let circleColor = node === root ? "#4f46e5" : "#1e293b";
-            let strokeColor = "#6366f1";
-
-            if (isHighlighted) {
-                circleColor = isDelete ? "#7f1d1d" : activeColor;
-                strokeColor = isDelete ? "#ff4d4d" : "#ffffff";
-            }
-
-            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            circle.setAttribute("cx", node.x);
-            circle.setAttribute("cy", node.y);
-            circle.setAttribute("r", radius);
-            circle.setAttribute("fill", circleColor);
-            circle.setAttribute("stroke", strokeColor);
-            circle.setAttribute("stroke-width", isHighlighted ? "3.5" : "2");
-
-            if (isHighlighted) {
-                const glow = isDelete ? "#ef4444" : activeColor;
-                circle.style.filter = `drop-shadow(0px 0px 10px ${glow})`;
-            }
-
-            circle.style.transition = "all 0.3s ease";
-            svg.appendChild(circle);
-
-            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            text.setAttribute("x", node.x);
-            text.setAttribute("y", node.y + (fontSize / 2.7));
-            text.setAttribute("text-anchor", "middle");
-            text.setAttribute("fill", isDelete && isHighlighted ? "#fca5a5" : "#ffffff");
-            text.setAttribute("font-size", `${fontSize}px`);
-            text.setAttribute("font-weight", "bold");
-            text.setAttribute("font-family", "'Fira Code', monospace");
-            text.textContent = node.val;
-            svg.appendChild(text);
-
-            if (isHighlighted && isDelete) {
-                const xMark = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                xMark.setAttribute("x", node.x);
-                xMark.setAttribute("y", node.y + (radius * 0.45));
-                xMark.setAttribute("text-anchor", "middle");
-                xMark.setAttribute("fill", "#ef4444");
-                xMark.setAttribute("font-size", `${radius * 1.5}px`);
-                xMark.setAttribute("font-weight", "900");
-                xMark.textContent = "✖";
-                svg.appendChild(xMark);
-            }
-
-            drawNodes(node.left, svg, highlightedId, activeColor, radius, fontSize, isDelete);
-            drawNodes(node.right, svg, highlightedId, activeColor, radius, fontSize, isDelete);
-        }
-
-        // --- 3. العمليات ---
-
-        function insertNodeBtn() {
+        function openTreeNodeMenu(event, node) {
+            event.stopPropagation();
             if (isAnimating) return;
-            const input = document.getElementById('nodeValue');
-            const val = parseInt(input.value);
+            selectedNode = node;
+            const pop = document.getElementById('nodePopover');
+            document.getElementById('popoverTitle').innerText = `Node (${node.val})`;
+            pop.style.left = `${event.clientX}px`;
+            pop.style.top = `${event.clientY + 12}px`;
+            pop.classList.add('open');
+        }
+
+        async function insertNodeBtn() {
+            if (isAnimating) return;
+            const val = parseInt(document.getElementById('nodeValue').value);
             if (isNaN(val)) return;
 
-            root = insertBST(root, val);
-            renderTree(lastInsertedId, "#10b981"); // إضاءة النود الجديدة فقط
+            const data = await callCppBackend(`/bst/insert?val=${val}`);
+            if (data) { root = convertJsonToTree(data); renderTree(); }
+            else { root = insertLocalBST(root, val); renderTree(lastInsertedId, 'insert'); }
 
-            setNotes(`
-                <b>إضافة العقدة (${val}) في الـ BST:</b><br>
-                1. بدأنا من الـ Root وقارنا: هل ${val} أصغر أم أكبر أو يساوي؟<br>
-                2. تفرعنا بالمسار الصحيح حتى استقرت كـ Leaf.<br>
-            `, "O(log n)", "O(n)",
-`TreeNode* insert(TreeNode* node, int val) {
-    if(!node) return new TreeNode(val);
-    if(val < node->data) node->left = insert(node->left, val);
-    else node->right = insert(node->right, val);
+            document.getElementById('traceLog').innerText = `> insert_h(${val})`;
+            setInfo(`<b>إضافة (${val}) للشجرة:</b><br>بدأنا من الـ Root وقارنا لو أصغر نروح شمال ولو أكبر أو يساوي نروح يمين لحد ما لقينا مكان فاضي.`,
+                "O(log n)", "O(n)",
+`tree* insert(tree* node, int v) {
+    if(!node) return new tree(v);
+    if(v < node->data) node->left = insert(node->left, v);
+    else node->right = insert(node->right, v);
     return node;
 }`);
         }
 
         async function searchNodeBtn() {
-            if (isAnimating) return;
-            const input = document.getElementById('searchValue');
-            const target = parseInt(input.value);
+            if (isAnimating || !root) return;
+            const target = parseInt(document.getElementById('nodeValue').value);
             if (isNaN(target)) return;
-
+            lastSearchTarget = target;
             isAnimating = true;
-            let curr = root;
-            let steps = 0;
-            let found = false;
 
+            let curr = root, steps = 0, found = false;
             while (curr) {
                 steps++;
-                renderTree(curr.id, "#38bdf8"); // إضاءة هذه النود فقط في المسار
-                await delay(600);
-
+                renderTree(curr.id, 'visit');
+                await delay(650);
                 if (curr.val === target) {
                     found = true;
-                    renderTree(curr.id, "#10b981");
-                    setNotes(`
-                        <b>تم العثور على العنصر (${target}) بنجاح! </b><br>
-                        • عدد الخطوات: <b>${steps}</b> مقارنات فقط بدلاً من البحث في كل عناصر الشجرة.<br>
-                        <b>•بحدد هل العنصر اكبر ولا اصغر من ال root وبعدين لو كان اصغر بتجه شمال لو اكبر من بتجه يمين لو بيساوي يبقى هوا ال root </b><br>
-                        • هذا يوضح سرعة كفاءة الـ <b>O(log n)</b>.
-                    `, "O(log n)", "O(1)",
-`bool search(TreeNode* node, int key) {
+                    renderTree(curr.id, 'found');
+                    document.getElementById('traceLog').innerText = `> search_h(${target}) — found in ${steps} steps`;
+                    setInfo(`<b>تم العثور على (${target})!</b><br>احتاجنا بس <b>${steps}</b> مقارنات من أصل ${countNodes(root)} نود، وده سر قوة تعقيد الـ <b>O(log n)</b>!`,
+                        "O(log n)", "O(n)",
+`bool search(tree* node, int key, int& steps) {
     if(!node) return false;
+    steps++;
     if(node->data == key) return true;
-    if(key < node->data) return search(node->left, key);
-    return search(node->right, key);
+    return (key < node->data) ? search(node->left, key, steps) : search(node->right, key, steps);
 }`);
                     break;
-                } else if (target < curr.val) {
-                    curr = curr.left;
-                } else {
-                    curr = curr.right;
                 }
+                curr = target < curr.val ? curr.left : curr.right;
             }
-
-            if (!found) {
-                renderTree();
-                alert(`العنصر (${target}) غير موجود في الشجرة!`);
-            }
+            if (!found) { renderTree(); alert(`Value ${target} not found in BST!`); }
             isAnimating = false;
         }
 
-        function findTargetNode(node, val) {
-            if (!node) return null;
-            if (node.val === val) return node;
-            if (val < node.val) return findTargetNode(node.left, val);
-            return findTargetNode(node.right, val);
-        }
-
-        async function deleteNodeBtn() {
-            if (isAnimating) return;
-            const input = document.getElementById('deleteValue');
-            const val = parseInt(input.value);
-            if (isNaN(val)) return;
-
-            const targetNode = findTargetNode(root, val);
-            if (!targetNode) {
-                alert(`العنصر (${val}) غير موجود في الشجرة لحذفه!`);
-                return;
-            }
-
+        async function popoverDeleteTreeNode() {
+            document.getElementById('nodePopover').classList.remove('open');
+            if (isAnimating || !selectedNode) return;
             isAnimating = true;
 
-            // شطب هذه النود المحددة فقط بالـ ID
-            renderTree(targetNode.id, "#ef4444", true);
+            const targetVal = selectedNode.val;
+            renderTree(selectedNode.id, 'delete');
             await delay(650);
 
-            const tracking = { caseDesc: "", replacementId: null, deletedOne: false };
-            root = deleteBSTSingle(root, val, tracking);
+            const data = await callCppBackend(`/bst/delete?val=${targetVal}`);
+            let tracking = { desc: "", repVal: null, deleted: false };
+            root = data ? convertJsonToTree(data) : deleteLocalSingle(root, targetVal, tracking);
 
-            if (tracking.replacementId !== null) {
-                renderTree(tracking.replacementId, "#f59e0b");
-                setNotes(`
-                    <b>حذف نسخة واحدة من العقدة (${val}):</b><br>
-                    ${tracking.caseDesc}<br>
-                    <span style="color:#fbbf24;"> لاحظ النود المضيئة بالأصفر الذهبي؛ هي التي صعدت مكان النسخة المحذوفة، وباقي النسخ المكررة ظلت كما هي!</span>
-                `, "O(log n)", "O(h)",
-`TreeNode* deleteSingle(TreeNode* root, int key);`);
-                await delay(1200);
-                renderTree();
+            if (!data && tracking.repVal !== null) {
+                const repNode = findByVal(root, tracking.repVal);
+                renderTree(repNode ? repNode.id : null, 'replace');
+                setInfo(`<b>حذف (${targetVal}):</b><br>${tracking.desc}<br>لاحظ النود المميزة باللون الأصفر؛ هي اللي طلعت مكانها!`, "O(log n)", "O(n)", "");
+                await delay(1100);
             } else {
-                renderTree();
-                setNotes(`<b>حذف نسخة واحدة من (${val}):</b><br>${tracking.caseDesc}`, "O(log n)", "O(h)", "");
+                setInfo(`<b>حذف (${targetVal}):</b><br>تم حذف العقدة وإعادة ضبط المؤشرات مع الحفاظ على ترتيب الـ BST.`, "O(log n)", "O(n)",
+`tree* maxl = find_max(node->left);
+node->data = maxl->data;
+node->left = delete_h(node->left, maxl->data);`);
             }
-
+            document.getElementById('traceLog').innerText = `> delete_node(${targetVal})`;
+            renderTree();
             isAnimating = false;
         }
 
-        function deleteBSTSingle(node, val, tracking) {
-            if (!node || tracking.deletedOne) return node;
+        function findByVal(n, v) {
+            if (!n) return null;
+            if (n.val === v) return n;
+            return v < n.val ? findByVal(n.left, v) : findByVal(n.right, v);
+        }
 
-            if (val < node.val) {
-                node.left = deleteBSTSingle(node.left, val, tracking);
-            } else if (val > node.val) {
-                node.right = deleteBSTSingle(node.right, val, tracking);
-            } else {
-                tracking.deletedOne = true;
-
-                if (!node.left && !node.right) {
-                    tracking.caseDesc = `<b>الحالة 1 (ورقة Leaf):</b> تم حذف اول قيمه من (${val}).`;
-                    tracking.replacementId = null;
-                    return null;
-                }
-                if (!node.left) {
-                    tracking.caseDesc = `<b>الحالة 2 (ابن واحد):</b> صعد الابن الأيمن مكان النسخة المحذوفة.`;
-                    tracking.replacementId = node.right.id;
-                    return node.right;
-                }
-                if (!node.right) {
-                    tracking.caseDesc = `<b>الحالة 2 (ابن واحد):</b> صعد الابن الأيسر مكان النسخة المحذوفة.`;
-                    tracking.replacementId = node.left.id;
-                    return node.left;
-                }
-
-                let maxLeft = node.left;
-                while (maxLeft.right) maxLeft = maxLeft.right;
-
-                tracking.caseDesc = `<b>الحالة 3 (ابنان):</b> تم استبدال القيمة بـ <b>(${maxLeft.val})</b> وحذف تلك النود من الأسفل.`;
-                tracking.replacementId = node.id;
-
-                node.val = maxLeft.val;
-                node.left = deleteBSTSingle(node.left, maxLeft.val, { caseDesc: "", deletedOne: false });
+        function deleteLocalSingle(node, val, tracking) {
+            if (!node || tracking.deleted) return node;
+            if (val < node.val) node.left = deleteLocalSingle(node.left, val, tracking);
+            else if (val > node.val) node.right = deleteLocalSingle(node.right, val, tracking);
+            else {
+                tracking.deleted = true;
+                if (!node.left && !node.right) { tracking.desc = `حالة 1 (ورقة Leaf): اتشالت مباشرة.`; return null; }
+                if (!node.left) { tracking.desc = `حالة 2 (ابن واحد): صعد الابن الأيمن مكانها.`; tracking.repVal = node.right.val; return node.right; }
+                if (!node.right) { tracking.desc = `حالة 2 (ابن واحد): صعد الابن الأيسر مكانها.`; tracking.repVal = node.left.val; return node.left; }
+                let maxL = node.left;
+                while (maxL.right) maxL = maxL.right;
+                tracking.desc = `حالة 3 (ابنان): استبدلناها بأكبر قيمة في الفرع الأيسر (${maxL.val}).`;
+                tracking.repVal = maxL.val;
+                node.val = maxL.val;
+                node.left = deleteLocalSingle(node.left, maxL.val, { desc: "", deleted: false });
             }
             return node;
         }
 
-        // --- 4. أنيميشن الـ Traversals بالـ ID المنفرد ---
-
-        async function animateTraversal(title, traversalList, notesHtml, cppSnippet) {
-            if (isAnimating) return;
+        async function runTraversal(title, list, notes, cpp) {
+            if (isAnimating || !root) return;
             isAnimating = true;
-
             document.getElementById('traversalTitle').innerText = title;
-            const container = document.getElementById('traversalChips');
-            container.innerHTML = '';
-            setNotes(notesHtml, "O(n)", "O(n)", cppSnippet);
+            const chips = document.getElementById('traversalChips');
+            chips.innerHTML = '';
+            setInfo(notes, "O(n)", "O(n)", cpp);
 
-            for (let i = 0; i < traversalList.length; i++) {
-                const item = traversalList[i];
-                // إضاءة هذه النود بالذات باستخدام ID الخاص بها!
-                renderTree(item.id, "#38bdf8");
-
-                const chip = document.createElement('span');
-                chip.className = 'traversal-chip';
-                chip.innerText = item.val;
-                container.appendChild(chip);
-
-                if (i < traversalList.length - 1) {
-                    const arrow = document.createElement('span');
-                    arrow.className = 'traversal-arrow';
-                    arrow.innerText = '➔';
-                    container.appendChild(arrow);
+            for (let i = 0; i < list.length; i++) {
+                renderTree(list[i].id, 'visit');
+                const c = document.createElement('span');
+                c.className = 't-chip'; c.innerText = list[i].val;
+                chips.appendChild(c);
+                if (i < list.length - 1) {
+                    const a = document.createElement('span');
+                    a.style.color = 'var(--text-muted)'; a.innerText = '→';
+                    chips.appendChild(a);
                 }
-
                 await delay(450);
             }
-
             renderTree();
             isAnimating = false;
         }
 
         function runInOrder() {
-            const list = [];
-            function inorder(node) {
-                if (!node) return;
-                inorder(node.left);
-                list.push({ val: node.val, id: node.id });
-                inorder(node.right);
-            }
-            inorder(root);
-            animateTraversal("In-Order (Sorted)", list, 
-                `<b>قراءة In-Order (تصاعدي مرتب):</b><br>• القاعدة: <b>Left ➔ Root ➔ Right</b>.<br>• في شجرة الـ BST، قراءة In-Order تخرج الأرقام <b>مرتبة تصاعدياً تلقائياً!</b>`,
-`void inOrder(TreeNode* node) {
+            const list = []; (function f(n) { if (!n) return; f(n.left); list.push(n); f(n.right); })(root);
+            runTraversal("IN-ORDER (Left → Root → Right)", list, `<b>قراءة In-Order:</b><br>بنمشي شمال ثم الجذر ثم يمين، ودايماً بتطلع أرقام الـ BST <b>مرتبة تصاعدياً</b>!`,
+`void inorder(tree* node) {
     if(!node) return;
-    inOrder(node->left);
+    inorder(node->left);
     cout << node->data << " ";
-    inOrder(node->right);
+    inorder(node->right);
 }`);
         }
-
         function runPreOrder() {
-            const list = [];
-            function preorder(node) {
-                if (!node) return;
-                list.push({ val: node.val, id: node.id });
-                preorder(node.left);
-                preorder(node.right);
-            }
-            preorder(root);
-            animateTraversal("Pre-Order (Root-L-R)", list,
-                `<b>قراءة Pre-Order:</b><br>• القاعدة: <b>Root ➔  Left ➔  Right</b>.`,
-`void preOrder(TreeNode* node) {
+            const list = []; (function f(n) { if (!n) return; list.push(n); f(n.left); f(n.right); })(root);
+            runTraversal("PRE-ORDER (Root → Left → Right)", list, `<b>قراءة Pre-Order:</b><br>بنزور الجذر الأول، وبعدين الشمال، وبعدين اليمين.`,
+`void preorder(tree* node) {
     if(!node) return;
     cout << node->data << " ";
-    preOrder(node->left);
-    preOrder(node->right);
+    preorder(node->left);
+    preorder(node->right);
 }`);
         }
-
         function runPostOrder() {
-            const list = [];
-            function postorder(node) {
-                if (!node) return;
-                postorder(node.left);
-                postorder(node.right);
-                list.push({ val: node.val, id: node.id });
-            }
-            postorder(root);
-            animateTraversal("Post-Order (L-R-Root)", list,
-                `<b>قراءة Post-Order:</b><br>• القاعدة: <b>Left ➔  Right ➔   Root</b>.`,
-`void postOrder(TreeNode* node) {
+            const list = []; (function f(n) { if (!n) return; f(n.left); f(n.right); list.push(n); })(root);
+            runTraversal("POST-ORDER (Left → Right → Root)", list, `<b>قراءة Post-Order:</b><br>بنزور الشمال ثم اليمين وبنختم بالجذر في الآخر.`,
+`void postorder(tree* node) {
     if(!node) return;
-    postOrder(node->left);
-    postOrder(node->right);
+    postorder(node->left);
+    postorder(node->right);
     cout << node->data << " ";
 }`);
         }
 
-        function clearTree() {
+        function closeComplexityBanner() {
+            document.getElementById('complexityBanner').classList.remove('active');
+            renderTree();
+        }
+
+        async function explainComplexity() {
+            if (isAnimating || !root) return;
+            isAnimating = true;
+            const banner = document.getElementById('complexityBanner');
+            const text = document.getElementById('complexityStepText');
+            const badge = document.getElementById('complexityStepBadge');
+            banner.classList.add('active');
+
+            const target = parseInt(document.getElementById('nodeValue').value) || 25;
+            let curr = root, steps = 0, total = countNodes(root);
+            while (curr) {
+                steps++;
+                renderTree(curr.id, 'visit');
+                text.innerHTML = `<b>O(log n) Binary Branching:</b> Comparing target (${target}) with <b>${curr.val}</b> — discarding half the remaining tree!`;
+                badge.innerText = `Step ${steps} (Tree has ${total} nodes)`;
+                await delay(950);
+                if (curr.val === target) break;
+                curr = target < curr.val ? curr.left : curr.right;
+            }
+            text.innerHTML = `<b>Done in ${steps} steps out of ${total} nodes!</b> Searching halves the search space at each level.`;
+            isAnimating = false;
+        }
+
+        async function clearTree() {
             if (isAnimating) return;
+            await callCppBackend('/bst/clear');
             root = null;
             renderTree();
-            document.getElementById('traversalChips').innerHTML = '<span style="color:#64748b; font-size:12px;">Tree is empty!</span>';
+            document.getElementById('traceLog').innerText = `> clear()`;
         }
 
-        function setNotes(notes, time, worst, cpp) {
+        function setInfo(notes, avg, worst, cpp) {
             document.getElementById('taNotes').innerHTML = notes;
-            document.getElementById('timeComplexity').innerText = time;
+            document.getElementById('timeComplexity').innerText = avg;
             document.getElementById('worstComplexity').innerText = worst;
             document.getElementById('cppCode').innerText = cpp;
         }
 
         function downloadSampleFile() {
-            const sampleData = "Values\n50\n30\n70\n20\n40\n60\n80";
-            const blob = new Blob([sampleData], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(["Values\n50\n30\n70\n20\n40\n60\n80"], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = "sample_tree_data.csv";
+            link.download = "sample_tree.csv";
             link.click();
         }
 
@@ -914,25 +568,23 @@ TreeNode* root = nullptr;
             if (isAnimating) return;
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = async function(e) {
-                const text = e.target.result;
-                const rows = text.split(/\r?\n/).map(r => r.trim()).filter(r => r.length > 0);
+                const rows = e.target.result.split(/\r?\n/).map(r => r.trim()).filter(r => r.length > 0);
                 if (rows.length > 0 && isNaN(parseInt(rows[0]))) rows.shift();
-
-                root = null;
-                renderTree();
-                setNotes("<b>جاري بناء الشجرة الثنائية بالبيانات المرفوعة...</b>", "O(n log n)", "O(n)", "// Bulk BST construction");
-
-                for (let i = 0; i < rows.length; i++) {
-                    const num = parseInt(rows[i]);
-                    if (!isNaN(num)) {
-                        root = insertBST(root, num);
-                        renderTree(lastInsertedId, "#10b981");
+                isAnimating = true;
+                await callCppBackend('/bst/clear');
+                root = null; renderTree();
+                for (let r of rows) {
+                    const n = parseInt(r);
+                    if (!isNaN(n)) {
+                        const data = await callCppBackend(`/bst/insert?val=${n}`);
+                        if (data) { root = convertJsonToTree(data); renderTree(); }
+                        else { root = insertLocalBST(root, n); renderTree(lastInsertedId, 'insert'); }
                         await delay(350);
                     }
                 }
+                isAnimating = false;
             };
             reader.readAsText(file);
         }

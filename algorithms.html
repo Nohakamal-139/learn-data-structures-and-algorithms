@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithms | DSA Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .algo-section { display: none; flex-direction: column; gap: 12px; width: 100%; }
+        .algo-section.active { display: flex; }
+
+        .array-stage { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-end; min-height: 180px; width: 100%; padding: 25px 10px 10px; }
+        .arr-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; transition: all 0.25s ease; }
+        .arr-box {
+            width: 52px; height: 52px; border: 2px solid var(--border); border-radius: 8px;
+            background: var(--bg-surface); color: var(--text-primary); display: flex;
+            align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace;
+            font-weight: 700; font-size: 15px; transition: all 0.25s ease;
+        }
+        .arr-idx { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        .arr-tag { position: absolute; top: -26px; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+        .tag-l { background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border); }
+        .tag-mid { background: #2563eb; color: white; }
+        .tag-r { background: #fee2e2; color: #dc2626; border: 1px solid #dc2626; }
+
+        .cell-active .arr-box { border-color: #2563eb; background: #dbeafe; color: #1d4ed8; transform: translateY(-4px); }
+        .cell-sorted .arr-box { border-color: #059669; background: #dcfce7; color: #047857; }
+        .cell-dim .arr-box { opacity: 0.3; }
+
+        /* Sorting Bars with Explicit Solid Colors + Smooth Transition */
+        .sort-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.25s ease; }
+        .sort-bar {
+            width: 44px; background-color: var(--accent, #2563eb); border-radius: 6px 6px 2px 2px;
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+            color: #ffffff; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px;
+            transition: height 0.28s ease, background-color 0.2s ease, transform 0.2s ease;
+        }
+        .sort-bar.comparing { background-color: #d97706 !important; transform: translateY(-5px); }
+        .sort-bar.swapping { background-color: #dc2626 !important; transform: scale(1.06); }
+        .sort-bar.sorted { background-color: #059669 !important; }
+
+        /* Hash Table */
+        .hash-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 600px; }
+        .hash-row { display: flex; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; transition: all 0.2s; }
+        .hash-bucket-idx { width: 42px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; color: var(--accent); border-right: 1px solid var(--border-light); padding-right: 10px; }
+        .hash-chain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; }
+        .hash-node { background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; }
+        .hash-row.probing { border-color: #d97706; background: #fef3c7; color: #92400e; }
+        .hash-row.inserted { border-color: #059669; background: #d1fae5; color: #065f46; }
+
+        /* Dijkstra Graph & Table */
+        .graph-layout { display: flex; flex-wrap: wrap; gap: 18px; width: 100%; align-items: center; justify-content: center; }
+        #graphSvg { width: 390px; height: 250px; max-width: 100%; }
+        .dijkstra-table { border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .dijkstra-table th, .dijkstra-table td { padding: 7px 12px; border: 1px solid var(--border-light); text-align: center; }
+        .dijkstra-table th { background: var(--bg-subtle); color: var(--text-primary); }
+
+        .speed-wrap { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body>
+
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+        <div class="top-subbar">
+            <div class="page-title-group">
+                <h1 class="page-title" id="algoMainTitle">Searching Algorithms</h1>
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="btnModeLab" onclick="switchViewMode('lab')">Interactive Lab</button>
+                    <button class="mode-tab" id="btnModeGuide" onclick="switchViewMode('guide')">Concept & Theory Guide</button>
+                </div>
+            </div>
+            <div class="telemetry-group">
+                <div class="speed-wrap">
+                    <span>Speed:</span>
+                    <input type="range" id="speedSlider" min="150" max="1000" value="500" style="width:80px; accent-color: var(--accent);">
+                </div>
+                <div class="stat-chip">Steps: <b id="statSteps">0</b></div>
+                <div class="stat-chip">Complexity: <b id="statBigO">O(log n)</b></div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: INTERACTIVE LAB -->
+        <div class="workspace-grid" id="labView">
+            <div class="lab-main">
+
+                <!-- 1. SEARCHING -->
+                <div class="algo-section" id="sec-search">
+                    <div class="card">
+                        <div class="controls-bar">
+                            <div class="control-block">
+                                <span class="control-label">Search Value</span>
+                                <div class="control-group">
+                                    <input type="number" id="searchTarget" class="input-field" value="23">
+                                    <button class="btn btn-primary" onclick="runBinarySearch()">Binary Search</button>
+                                    <button class="btn btn-outline" onclick="runSequentialSearch()">Sequential Search</button>
+                                </div>
+                            </div>
+                            <div class="controls-divider"></div>
+                            <div class="control-block">
+                                <span class="control-label">Data & CSV</span>
+                                <div class="control-group">
+                                    <button class="btn btn-outline" onclick="randomizeSearchArray()">Random Sorted</button>
+                                    <button class="btn btn-outline" onclick="downloadSampleCSV()">Sample CSV</button>
+                                    <div class="file-upload-btn">
+                                        <button class="btn btn-outline">Import CSV</button>
+                                        <input type="file" accept=".csv, .txt" onchange="importAlgoCSV(event, 'search')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="board-card">
+                        <div class="complexity-banner" id="banner-search">
+                            <span id="bannerText-search"></span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="step-badge" id="bannerBadge-search">Step 1</span>
+                                <button class="btn btn-outline btn-sm" onclick="closeAlgoBanner('search')">Close</button>
+                            </div>
+                        </div>
+                        <div class="board-stage"><div class="array-stage" id="searchStage"></div></div>
+                        <div class="board-footer">
+                            <span>Binary Search requires sorted data; Sequential Search works on any array.</span>
+                            <span class="trace-log" id="searchTrace">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SORTING -->
+                <div class="algo-section" id="sec-sort">
+                    <div class="card">
+                        <div class="controls-bar">
+                            <div class="control-block">
+                                <span class="control-label">Sorting Method</span>
+                                <div class="control-group">
+                                    <button class="btn btn-primary" onclick="runSelectionSort()">Selection Sort</button>
+                                    <button class="btn btn-primary" onclick="runBubbleSort()">Bubble Sort</button>
+                                </div>
+                            </div>
+                            <div class="controls-divider"></div>
+                            <div class="control-block">
+                                <span class="control-label">Data & CSV</span>
+                                <div class="control-group">
+                                    <button class="btn btn-outline" onclick="randomizeSortArray()">Random Data</button>
+                                    <button class="btn btn-outline" onclick="downloadSampleCSV()">Sample CSV</button>
+                                    <div class="file-upload-btn">
+                                        <button class="btn btn-outline">Import CSV</button>
+                                        <input type="file" accept=".csv, .txt" onchange="importAlgoCSV(event, 'sort')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="board-card">
+                        <div class="complexity-banner" id="banner-sort">
+                            <span id="bannerText-sort"></span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="step-badge" id="bannerBadge-sort">O(n²)</span>
+                                <button class="btn btn-outline btn-sm" onclick="closeAlgoBanner('sort')">Close</button>
+                            </div>
+                        </div>
+                        <div class="board-stage"><div class="array-stage" id="sortStage" style="align-items:flex-end; height:240px;"></div></div>
+                        <div class="board-footer">
+                            <span>Orange: Comparing | Red: Swapping | Green: Sorted</span>
+                            <span class="trace-log" id="sortTrace">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. HASHING -->
+                <div class="algo-section" id="sec-hash">
+                    <div class="card">
+                        <div class="controls-bar">
+                            <div class="control-block">
+                                <span class="control-label">Insert Key (h(k) = k mod 7)</span>
+                                <div class="control-group">
+                                    <input type="number" id="hashKey" class="input-field" value="15">
+                                    <select id="hashMode" class="input-field" style="width:175px;" onchange="resetHashTable()">
+                                        <option value="chaining">Open Hashing (Chaining)</option>
+                                        <option value="linear">Closed Hashing (Linear Probe)</option>
+                                    </select>
+                                    <button class="btn btn-primary" onclick="hashInsert()">Insert Key</button>
+                                    <button class="btn btn-outline" onclick="hashRandomFill()">Random Keys</button>
+                                    <button class="btn btn-outline" onclick="resetHashTable()">Clear</button>
+                                </div>
+                            </div>
+                            <div class="controls-divider"></div>
+                            <div class="control-block">
+                                <span class="control-label">CSV Data</span>
+                                <div class="control-group">
+                                    <button class="btn btn-outline" onclick="downloadSampleCSV()">Sample CSV</button>
+                                    <div class="file-upload-btn">
+                                        <button class="btn btn-outline">Import CSV</button>
+                                        <input type="file" accept=".csv, .txt" onchange="importAlgoCSV(event, 'hash')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="board-card">
+                        <div class="board-stage"><div class="hash-grid" id="hashStage"></div></div>
+                        <div class="board-footer">
+                            <span>Table size m = 7. Collision occurs if two different keys produce the same remainder.</span>
+                            <span class="trace-log" id="hashTrace">Ready — Empty Table</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. GRAPH & DIJKSTRA -->
+                <div class="algo-section" id="sec-graph">
+                    <div class="card">
+                        <div class="controls-bar">
+                            <div class="control-block">
+                                <span class="control-label">Dijkstra Shortest Path (Weighted Directed Graph)</span>
+                                <div class="control-group">
+                                    <button class="btn btn-primary" onclick="runDijkstra()">Run Dijkstra from A</button>
+                                    <button class="btn btn-outline" onclick="resetDijkstra()">Reset Graph</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="board-card">
+                        <div class="board-stage">
+                            <div class="graph-layout">
+                                <svg id="graphSvg" viewBox="0 0 420 270"></svg>
+                                <table class="dijkstra-table" id="dijkstraTable">
+                                    <thead><tr><th>Step</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+                                    <tbody><tr><td>Init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="board-footer">
+                            <span>Greedy algorithm picking minimum unvisited vertex at each step.</span>
+                            <span class="trace-log" id="graphTrace">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Shared Right Sidebar -->
+            <div class="lab-sidebar">
+                <div class="card">
+                    <div class="card-title"><span>Explanation Notes (ملاحظات الشرح)</span></div>
+                    <div class="notes-content" id="taNotes">اختر أي خوارزمية وجربها مع سرعة الحركة أو ارفع ملف CSV بالبيانات بتاعتك!</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Algorithm Analysis</span>
+                        <button class="btn btn-outline btn-sm" onclick="explainAlgoComplexity()">Explain Complexity</button>
+                    </div>
+                    <div class="complexity-row"><span>Time Complexity</span><span class="complexity-val" id="timeComplexity">O(log n)</span></div>
+                    <div class="complexity-row" style="margin-bottom:0;"><span>Space / Property</span><span class="complexity-val" id="spaceComplexity">O(1)</span></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span>C++ Implementation</span></div>
+                    <div class="code-box" id="cppCode">// Select an algorithm to view C++ code</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONCEPT & THEORY GUIDE -->
+        <div class="guide-container" id="guideView">
+            <div class="guide-card">
+                <h3>1. البحث (Sequential vs Binary Search)</h3>
+                <ul>
+                    <li><b>Sequential Search (O(n)):</b> يمشي بالترتيب عنصر ورا عنصر من البداية للنهاية.</li>
+                    <li><b>Binary Search (O(log n)):</b> شرطه المصفوفة تكون <b>مترتبة (Sorted)</b>! يقف عند النص (Mid) ويرمي النصف غير المطلوب كل خطوة.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>2. الترتيب (Selection vs Bubble Sort)</h3>
+                <ul>
+                    <li><b>Selection Sort (O(n²)):</b> يبحث عن أصغر رقم ويبدله مع أول مكان فاضي (In-place / Unstable).</li>
+                    <li><b>Bubble Sort (O(n²)):</b> يقارن كل عنصرين متجاورين ويبدلهم، فالكبير يطفو للنهاية (In-place / Stable).</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>3. التجزئة (Hashing & Collisions)</h3>
+                <p>نحسب مكان العنصر مباشرة بمعادلة <b>h(k) = k mod m</b> في زمن <b>O(1)</b>! ولو رقمين طلعوا نفس الإندكس يحصل <b>Collision</b> ونحله بـ:</p>
+                <ul>
+                    <li><b>Open Hashing (Chaining):</b> عمل Linked List في كل خانة.</li>
+                    <li><b>Closed Hashing (Linear Probing):</b> البحث عن أقرب خانة فاضية في الجدول.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>4. الجراف و Dijkstra's Algorithm</h3>
+                <p>شبكة من العقد (Vertices) وخطوط بأوزان موجبة (Edges). خوارزمية <b>Dijkstra</b> تجد أقصر طريق من نقطة البداية لكل النقط باختيار أقل مسافة متاحة في كل خطوة (Extract-Min).</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        document.getElementById('appSidebar').innerHTML = buildSidebarHTML('algo');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTab = urlParams.get('tab') || 'search';
+        let isBusy = false;
+        let lastSearchMethod = 'binary';
+
+        // Speed slider helper (inverted: lower ms = faster)
+        function getSpeedMs(base = 500) {
+            const sliderVal = parseInt(document.getElementById('speedSlider').value); // 150..1000
+            return Math.max(100, (1150 - sliderVal) * (base / 500));
+        }
+
+        document.querySelectorAll('.algo-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`sec-${activeTab}`).classList.add('active');
+
+        const titles = {
+            search: "Searching Algorithms (Sequential & Binary)",
+            sort: "Sorting Algorithms (Selection & Bubble)",
+            hash: "Hashing & Collision Resolution",
+            graph: "Graphs & Dijkstra's Shortest Path"
+        };
+        document.getElementById('algoMainTitle').innerText = titles[activeTab];
+
+        /* ================= 1. SEARCHING ================= */
+        let searchArr = [1, 5, 7, 8, 13, 19, 20, 23, 29];
+
+        function renderSearchArray(state = {}) {
+            const stage = document.getElementById('searchStage');
+            stage.innerHTML = '';
+            searchArr.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'arr-cell';
+                if (state.found === idx) cell.classList.add('cell-sorted');
+                else if (state.active === idx) cell.classList.add('cell-active');
+                else if (state.dimmed && (idx < state.l || idx > state.r)) cell.classList.add('cell-dim');
+
+                let tags = '';
+                if (state.l === idx) tags += `<span class="arr-tag tag-l" style="left:0;">L</span>`;
+                if (state.mid === idx) tags += `<span class="arr-tag tag-mid" style="top:-48px;">Mid</span>`;
+                if (state.r === idx) tags += `<span class="arr-tag tag-r" style="right:0;">R</span>`;
+
+                cell.innerHTML = `${tags}<div class="arr-box">${val}</div><div class="arr-idx">[${idx}]</div>`;
+                stage.appendChild(cell);
+            });
+        }
+
+        function randomizeSearchArray() {
+            if (isBusy) return;
+            searchArr = Array.from({ length: 9 }, () => Math.floor(Math.random() * 90) + 1).sort((a, b) => a - b);
+            document.getElementById('searchTarget').value = searchArr[Math.floor(Math.random() * searchArr.length)];
+            renderSearchArray();
+            document.getElementById('statSteps').innerText = '0';
+            document.getElementById('searchTrace').innerText = 'New random sorted array generated';
+        }
+
+        async function runSequentialSearch() {
+            if (isBusy) return; isBusy = true; lastSearchMethod = 'seq';
+            const target = parseInt(document.getElementById('searchTarget').value);
+            document.getElementById('statBigO').innerText = "O(n)";
+            setSidebar(`<b>Sequential Search:</b><br>بندور بالترتيب من أول خانة [0] لحد ما نلاقي (${target}) أو المصفوفة تخلص.`, "O(n)", "O(1)",
+`int SequentialSearch(int A[], int n, int K) {
+    for(int i = 0; i < n; i++)
+        if(A[i] == K) return i;
+    return -1;
+}`);
+            let steps = 0, found = false;
+            for (let i = 0; i < searchArr.length; i++) {
+                steps++;
+                document.getElementById('statSteps').innerText = steps;
+                renderSearchArray({ active: i });
+                await delay(getSpeedMs(450));
+                if (searchArr[i] === target) {
+                    found = true;
+                    renderSearchArray({ found: i });
+                    document.getElementById('searchTrace').innerText = `> Found ${target} at [${i}] in ${steps} steps`;
+                    break;
+                }
+            }
+            if (!found) document.getElementById('searchTrace').innerText = `> ${target} not found (${steps} steps)`;
+            isBusy = false;
+        }
+
+        async function runBinarySearch() {
+            if (isBusy) return; isBusy = true; lastSearchMethod = 'binary';
+            const target = parseInt(document.getElementById('searchTarget').value);
+            document.getElementById('statBigO').innerText = "O(log n)";
+            setSidebar(`<b>Binary Search:</b><br>بنقسم المصفوفة بالنص كل مرة! لو الرقم أصغر من الـ <b>Mid</b> بنرمي اليمين، ولو أكبر بنرمي الشمال.`, "O(log n)", "O(1)",
+`int binarySearch(int arr[], int L, int R, int x) {
+    while (L <= R) {
+        int mid = (L + R) / 2;
+        if (arr[mid] == x) return mid;
+        if (x < arr[mid]) R = mid - 1;
+        else L = mid + 1;
+    }
+    return -1;
+}`);
+            let l = 0, r = searchArr.length - 1, steps = 0, found = false;
+            while (l <= r) {
+                steps++;
+                let mid = Math.floor((l + r) / 2);
+                document.getElementById('statSteps').innerText = steps;
+                renderSearchArray({ l, r, mid, active: mid, dimmed: true });
+                await delay(getSpeedMs(750));
+
+                if (searchArr[mid] === target) {
+                    found = true;
+                    renderSearchArray({ l, r, mid, found: mid, dimmed: true });
+                    document.getElementById('searchTrace').innerText = `> Found ${target} at [${mid}] in ONLY ${steps} steps!`;
+                    break;
+                } else if (target < searchArr[mid]) r = mid - 1;
+                else l = mid + 1;
+            }
+            if (!found) document.getElementById('searchTrace').innerText = `> ${target} not found (${steps} steps)`;
+            isBusy = false;
+        }
+
+        /* ================= 2. SORTING (Smooth & Visible!) ================= */
+        let sortArr = [23, 78, 45, 8, 32, 56];
+
+        function renderSortArray(comparing = [], swapping = [], sortedStart = -1, sortedUpTo = -1) {
+            const stage = document.getElementById('sortStage');
+            stage.innerHTML = '';
+            const maxVal = Math.max(...sortArr, 1);
+
+            sortArr.forEach((val, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'sort-bar-wrap';
+                const bar = document.createElement('div');
+                bar.className = 'sort-bar';
+                bar.style.height = `${Math.max(38, (val / maxVal) * 170)}px`;
+                bar.innerText = val;
+
+                if (swapping.includes(idx)) bar.classList.add('swapping');
+                else if (comparing.includes(idx)) bar.classList.add('comparing');
+                else if ((sortedUpTo !== -1 && idx <= sortedUpTo) || (sortedStart !== -1 && idx >= sortedStart)) {
+                    bar.classList.add('sorted');
+                }
+
+                wrap.appendChild(bar);
+                const lbl = document.createElement('span');
+                lbl.className = 'arr-idx'; lbl.innerText = `[${idx}]`;
+                wrap.appendChild(lbl);
+                stage.appendChild(wrap);
+            });
+        }
+
+        function randomizeSortArray() {
+            if (isBusy) return;
+            sortArr = Array.from({ length: 8 }, () => Math.floor(Math.random() * 85) + 10);
+            renderSortArray();
+            document.getElementById('statSteps').innerText = '0';
+            document.getElementById('sortTrace').innerText = 'New random array ready';
+        }
+
+        async function runSelectionSort() {
+            if (isBusy) return; isBusy = true;
+            document.getElementById('statBigO').innerText = "O(n²)";
+            setSidebar(`<b>Selection Sort:</b><br>بندور على <b>أصغر عنصر</b> في الجزء الغير مرتب، ونبدله مع أول مكان على الشمال لحد ما كلهم يترتبوا.`, "O(n²)", "In-place (Unstable)",
+`void selectionSort(int a[], int n) {
+    for (int i = 0; i < n-1; i++) {
+        int min = i;
+        for (int j = i+1; j < n; j++)
+            if (a[j] < a[min]) min = j;
+        if (min != i) swap(a[i], a[min]);
+    }
+}`);
+            let steps = 0;
+            for (let i = 0; i < sortArr.length - 1; i++) {
+                let minIdx = i;
+                for (let j = i + 1; j < sortArr.length; j++) {
+                    steps++;
+                    document.getElementById('statSteps').innerText = steps;
+                    document.getElementById('sortTrace').innerText = `> Comparing min (${sortArr[minIdx]}) with ${sortArr[j]}`;
+                    renderSortArray([minIdx, j], [], -1, i - 1);
+                    await delay(getSpeedMs(360));
+                    if (sortArr[j] < sortArr[minIdx]) minIdx = j;
+                }
+                if (minIdx !== i) {
+                    document.getElementById('sortTrace').innerText = `> Swapping ${sortArr[i]} ↔ ${sortArr[minIdx]}`;
+                    renderSortArray([], [i, minIdx], -1, i - 1);
+                    await delay(getSpeedMs(480));
+                    [sortArr[i], sortArr[minIdx]] = [sortArr[minIdx], sortArr[i]];
+                }
+                renderSortArray([], [], -1, i);
+                await delay(getSpeedMs(200));
+            }
+            renderSortArray([], [], -1, sortArr.length - 1);
+            document.getElementById('sortTrace').innerText = `> Selection Sort Complete (${steps} comparisons)`;
+            isBusy = false;
+        }
+
+        async function runBubbleSort() {
+            if (isBusy) return; isBusy = true;
+            document.getElementById('statBigO').innerText = "O(n²)";
+            setSidebar(`<b>Bubble Sort:</b><br>بنقارن كل عنصرين جنب بعض ونبدلهم لو الشمال أكبر! الأرقام الكبيرة بتطفو لليمين في الآخر.`, "O(n²)", "In-place (Stable)",
+`void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        bool swapped = false;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+}`);
+            let steps = 0, n = sortArr.length;
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                for (let j = 0; j < n - i - 1; j++) {
+                    steps++;
+                    document.getElementById('statSteps').innerText = steps;
+                    document.getElementById('sortTrace').innerText = `> Comparing ${sortArr[j]} & ${sortArr[j + 1]}`;
+                    renderSortArray([j, j + 1], [], n - i, -1);
+                    await delay(getSpeedMs(320));
+                    if (sortArr[j] > sortArr[j + 1]) {
+                        document.getElementById('sortTrace').innerText = `> Swapping ${sortArr[j]} ↔ ${sortArr[j + 1]}`;
+                        renderSortArray([], [j, j + 1], n - i, -1);
+                        await delay(getSpeedMs(420));
+                        [sortArr[j], sortArr[j + 1]] = [sortArr[j + 1], sortArr[j]];
+                        swapped = true;
+                    }
+                }
+                if (!swapped) break;
+            }
+            renderSortArray([], [], 0, -1);
+            document.getElementById('sortTrace').innerText = `> Bubble Sort Complete (${steps} comparisons)`;
+            isBusy = false;
+        }
+
+        /* ================= 3. HASHING ================= */
+        const HASH_SIZE = 7;
+        let hashTable = Array.from({ length: HASH_SIZE }, () => []);
+
+        function renderHashTable(probingIdx = -1, insertedIdx = -1) {
+            const stage = document.getElementById('hashStage');
+            stage.innerHTML = '';
+            hashTable.forEach((bucket, idx) => {
+                const row = document.createElement('div');
+                row.className = 'hash-row';
+                if (idx === probingIdx) row.classList.add('probing');
+                if (idx === insertedIdx) row.classList.add('inserted');
+
+                let chainHtml = bucket.length === 0
+                    ? `<span style="color:var(--text-muted); font-size:12px; font-family:'JetBrains Mono';">empty</span>`
+                    : bucket.map(v => `<span class="hash-node">${v}</span>`).join('<span style="color:var(--text-muted);">→</span>');
+
+                row.innerHTML = `<div class="hash-bucket-idx">[${idx}]</div><div class="hash-chain">${chainHtml}</div>`;
+                stage.appendChild(row);
+            });
+        }
+
+        function resetHashTable() {
+            if (isBusy) return;
+            hashTable = Array.from({ length: HASH_SIZE }, () => []);
+            renderHashTable();
+            document.getElementById('statSteps').innerText = '0';
+        }
+
+        async function hashInsert(customVal = null) {
+            if (isBusy && customVal === null) return;
+            const val = customVal !== null ? customVal : parseInt(document.getElementById('hashKey').value);
+            if (isNaN(val)) return;
+
+            const mode = document.getElementById('hashMode').value;
+            const startIdx = ((val % HASH_SIZE) + HASH_SIZE) % HASH_SIZE;
+            if (customVal === null) isBusy = true;
+
+            if (mode === 'chaining') {
+                document.getElementById('statSteps').innerText = '1';
+                hashTable[startIdx].push(val);
+                renderHashTable(-1, startIdx);
+                document.getElementById('hashTrace').innerText = `> h(${val}) = ${val} % 7 = ${startIdx} (Chained)`;
+                setSidebar(`<b>Open Hashing (Chaining):</b><br>حسبنا <b>${val} % 7 = ${startIdx}</b>. حطيناه في نفس الخانة ولو فيها عنصر قبله اتعلقوا ورا بعض كـ Linked List!`, "O(1) avg", "O(n) worst",
+`int h(int k) { return k % 7; }
+// Insert at list[h(k)]`);
+            } else {
+                let idx = startIdx, probes = 0, placed = false;
+                while (probes < HASH_SIZE) {
+                    probes++;
+                    document.getElementById('statSteps').innerText = probes;
+                    renderHashTable(idx, -1);
+                    await delay(getSpeedMs(420));
+                    if (hashTable[idx].length === 0) {
+                        hashTable[idx].push(val);
+                        renderHashTable(-1, idx);
+                        placed = true;
+                        document.getElementById('hashTrace').innerText = `> h(${val})=${startIdx} → Placed at [${idx}] (${probes} probes)`;
+                        break;
+                    }
+                    idx = (idx + 1) % HASH_SIZE;
+                }
+                if (!placed) alert("Hash Table is Full!");
+                setSidebar(`<b>Closed Hashing (Linear Probing):</b><br>المعادلة طلعت <b>${startIdx}</b>. لو لقينا الخانة مشغولة بننزل ندور على أول خانة فاضية تحتها!`, "O(1) avg", "O(n) worst",
+`int idx = k % 7;
+while(table[idx] != EMPTY)
+    idx = (idx + 1) % 7;`);
+            }
+            if (customVal === null) isBusy = false;
+        }
+
+        async function hashRandomFill() {
+            if (isBusy) return;
+            isBusy = true;
+            hashTable = Array.from({ length: HASH_SIZE }, () => []);
+            renderHashTable();
+            for (let i = 0; i < 5; i++) {
+                await hashInsert(Math.floor(Math.random() * 60) + 1);
+                await delay(getSpeedMs(350));
+            }
+            isBusy = false;
+        }
+
+        /* ================= 4. DIJKSTRA ================= */
+        const gNodes = { A: { x: 55, y: 135 }, B: { x: 185, y: 50 }, C: { x: 185, y: 220 }, D: { x: 345, y: 50 }, E: { x: 345, y: 220 } };
+        const gEdges = [
+            { u: 'A', v: 'B', w: 10 }, { u: 'A', v: 'C', w: 3 },
+            { u: 'B', v: 'C', w: 1 }, { u: 'C', v: 'B', w: 4 },
+            { u: 'B', v: 'D', w: 2 }, { u: 'C', v: 'D', w: 8 },
+            { u: 'C', v: 'E', w: 2 }, { u: 'D', v: 'E', w: 7 }, { u: 'E', v: 'D', w: 9 }
+        ];
+
+        function renderGraph(visited = [], current = null, activeEdge = null) {
+            const svg = document.getElementById('graphSvg');
+            svg.innerHTML = `
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border)" /></marker>
+                    <marker id="arrow-active" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" /></marker>
+                </defs>
+            `;
+            gEdges.forEach(e => {
+                const p1 = gNodes[e.u], p2 = gNodes[e.v];
+                const isAct = activeEdge && activeEdge.u === e.u && activeEdge.v === e.v;
+                const curveOffset = ((e.u === 'B' && e.v === 'C') || (e.u === 'D' && e.v === 'E')) ? -18 : ((e.u === 'C' && e.v === 'B') || (e.u === 'E' && e.v === 'D')) ? 18 : 0;
+                const mx = (p1.x + p2.x) / 2 + curveOffset, my = (p1.y + p2.y) / 2;
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`);
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", isAct ? "#2563eb" : "var(--border)");
+                path.setAttribute("stroke-width", isAct ? "3" : "1.8");
+                path.setAttribute("marker-end", isAct ? "url(#arrow-active)" : "url(#arrow)");
+                svg.appendChild(path);
+
+                const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                lbl.setAttribute("x", mx + (curveOffset > 0 ? 8 : curveOffset < 0 ? -12 : 0)); lbl.setAttribute("y", my - 5);
+                lbl.setAttribute("fill", isAct ? "#2563eb" : "var(--text-secondary)");
+                lbl.setAttribute("font-size", "11px"); lbl.setAttribute("font-weight", "700");
+                lbl.setAttribute("font-family", "'JetBrains Mono', monospace"); lbl.textContent = e.w;
+                svg.appendChild(lbl);
+            });
+
+            Object.keys(gNodes).forEach(k => {
+                const p = gNodes[k];
+                const isV = visited.includes(k), isC = (current === k);
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", "18");
+                c.setAttribute("fill", isC ? "#2563eb" : isV ? "#dcfce7" : "var(--bg-surface)");
+                c.setAttribute("stroke", isC ? "#1d4ed8" : isV ? "#059669" : "var(--border)");
+                c.setAttribute("stroke-width", "2.5");
+                svg.appendChild(c);
+
+                const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                t.setAttribute("x", p.x); t.setAttribute("y", p.y + 4); t.setAttribute("text-anchor", "middle");
+                t.setAttribute("fill", isC ? "#ffffff" : isV ? "#047857" : "var(--text-primary)");
+                t.setAttribute("font-weight", "700"); t.setAttribute("font-family", "'JetBrains Mono'"); t.textContent = k;
+                svg.appendChild(t);
+            });
+        }
+
+        function resetDijkstra() {
+            if (isBusy) return; renderGraph();
+            document.querySelector('#dijkstraTable tbody').innerHTML = `<tr><td>Init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>`;
+            document.getElementById('statSteps').innerText = '0';
+        }
+
+        async function runDijkstra() {
+            if (isBusy) return; isBusy = true;
+            document.getElementById('statBigO').innerText = "O((V+E) log V)";
+            setSidebar(`<b>خوارزمية Dijkstra (أقصر مسار):</b><br>بنبدأ من <b>A</b> بمسافة 0، وكل خطوة بنختار أقرب مدينة لسه مزارتش (Extract-Min) ونحدث المسافات للجيران لو الطريق عبرها أقصر!`, "O((V+E) log V)", "Greedy Shortest Path",
+`// Extract vertex u with min dist[u]
+for (each neighbor v of u) {
+    if (dist[u] + w(u,v) < dist[v])
+        dist[v] = dist[u] + w(u,v);
+}`);
+            const dist = { A: 0, B: Infinity, C: Infinity, D: Infinity, E: Infinity };
+            const parent = { A: '', B: '', C: '', D: '', E: '' };
+            const unvisited = new Set(['A', 'B', 'C', 'D', 'E']);
+            const visited = [];
+            const tbody = document.querySelector('#dijkstraTable tbody');
+            tbody.innerHTML = '';
+
+            let step = 0;
+            while (unvisited.size > 0) {
+                let u = null;
+                unvisited.forEach(node => { if (u === null || dist[node] < dist[u]) u = node; });
+                unvisited.delete(u); visited.push(u); step++;
+                document.getElementById('statSteps').innerText = step;
+
+                renderGraph(visited, u); await delay(getSpeedMs(650));
+                for (let e of gEdges.filter(x => x.u === u)) {
+                    if (unvisited.has(e.v) && dist[u] + e.w < dist[e.v]) {
+                        dist[e.v] = dist[u] + e.w; parent[e.v] = u;
+                        renderGraph(visited, u, e); await delay(getSpeedMs(450));
+                    }
+                }
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${u}</td>` + ['A', 'B', 'C', 'D', 'E'].map(k => (visited.includes(k) && k !== u) ? `<td>-</td>` : `<td>${dist[k] === Infinity ? '∞' : dist[k] + (parent[k] || '')}</td>`).join('');
+                tbody.appendChild(row);
+            }
+            renderGraph(visited, null);
+            document.getElementById('graphTrace').innerText = `> Shortest from A: C=3, E=5, B=7, D=9`;
+            isBusy = false;
+        }
+
+        /* ================= 5. EXPLAIN COMPLEXITY & CSV HELPERS ================= */
+        function closeAlgoBanner(sec) { document.getElementById(`banner-${sec}`).classList.remove('active'); }
+
+        function explainAlgoComplexity() {
+            if (activeTab === 'search') {
+                const b = document.getElementById('banner-search'); b.classList.add('active');
+                if (lastSearchMethod === 'seq') {
+                    document.getElementById('bannerText-search').innerHTML = `<b>O(n) Sequential Search:</b> Must inspect up to all ${searchArr.length} items one-by-one from index 0.`;
+                    document.getElementById('bannerBadge-search').innerText = `Worst: ${searchArr.length} steps`;
+                } else {
+                    const maxLog = Math.ceil(Math.log2(searchArr.length));
+                    document.getElementById('bannerText-search').innerHTML = `<b>O(log n) Binary Search:</b> Eliminates half of the sorted array each comparison (max ${maxLog} steps for ${searchArr.length} items!).`;
+                    document.getElementById('bannerBadge-search').innerText = `Max: ${maxLog} steps`;
+                }
+            } else if (activeTab === 'sort') {
+                const b = document.getElementById('banner-sort'); b.classList.add('active');
+                const n = sortArr.length;
+                document.getElementById('bannerText-sort').innerHTML = `<b>O(n²) Nested Loops:</b> For n=${n} elements, outer loop runs n-1 times & inner loop scans remaining items (~${(n*(n-1))/2} comparisons).`;
+                document.getElementById('bannerBadge-sort').innerText = `~${(n*(n-1))/2} ops`;
+            } else {
+                alert("Click Run above to see the step-by-step analysis in the explanation panel!");
+            }
+        }
+
+        function downloadSampleCSV() {
+            const blob = new Blob(["Values\n42\n15\n88\n7\n23\n56\n19"], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "sample_algorithms_data.csv";
+            link.click();
+        }
+
+        function importAlgoCSV(event, targetSec) {
+            if (isBusy) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const nums = e.target.result.split(/\r?\n/).map(r => parseInt(r.trim())).filter(n => !isNaN(n));
+                if (nums.length === 0) return;
+
+                if (targetSec === 'search') {
+                    searchArr = nums.sort((a, b) => a - b);
+                    document.getElementById('searchTarget').value = searchArr[Math.floor(searchArr.length / 2)];
+                    renderSearchArray();
+                    document.getElementById('searchTrace').innerText = `> Imported & sorted ${nums.length} numbers from CSV`;
+                } else if (targetSec === 'sort') {
+                    sortArr = nums;
+                    renderSortArray();
+                    document.getElementById('sortTrace').innerText = `> Imported ${nums.length} numbers from CSV`;
+                } else if (targetSec === 'hash') {
+                    isBusy = true;
+                    hashTable = Array.from({ length: HASH_SIZE }, () => []);
+                    renderHashTable();
+                    for (let n of nums) {
+                        await hashInsert(n);
+                        await delay(getSpeedMs(350));
+                    }
+                    isBusy = false;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function setSidebar(notes, time, space, cpp) {
+            document.getElementById('taNotes').innerHTML = notes;
+            document.getElementById('timeComplexity').innerText = time;
+            document.getElementById('spaceComplexity').innerText = space;
+            document.getElementById('cppCode').innerText = cpp;
+        }
+
+        if (activeTab === 'search') { renderSearchArray(); document.getElementById('statBigO').innerText = 'O(log n)'; }
+        if (activeTab === 'sort') { renderSortArray(); document.getElementById('statBigO').innerText = 'O(n²)'; }
+        if (activeTab === 'hash') { renderHashTable(); document.getElementById('statBigO').innerText = 'O(1)'; }
+        if (activeTab === 'graph') { renderGraph(); document.getElementById('statBigO').innerText = 'O((V+E)logV)'; }
+    </script>
+</body>
+</html>
