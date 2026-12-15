@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STL Set (std::set vs unordered_set) | DSA Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root { --set-scale: 1; }
+        .set-canvas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(12px * var(--set-scale)); width: 100%; padding: 16px 10px; }
+        .set-chip {
+            padding: calc(12px * var(--set-scale)) calc(20px * var(--set-scale));
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: calc(15px * var(--set-scale));
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+        .set-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .set-visiting { border-color: var(--accent) !important; background: var(--accent-soft) !important; transform: translateY(-4px) scale(1.05); }
+        .set-found { border-color: var(--success) !important; background: var(--success-soft) !important; color: var(--success) !important; animation: setPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.25); }
+        .set-deleting { border-color: var(--danger) !important; background: var(--danger-soft) !important; transform: scale(0.92); opacity: 0.7; }
+        @keyframes setPopIn { 0% { opacity: 0; transform: scale(0.6) translateY(14px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+        <div class="top-subbar">
+            <div class="page-title-group">
+                <h1 class="page-title">STL Set (std::set vs unordered_set)</h1>
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="btnModeLab" onclick="switchViewMode('lab')">Interactive Lab</button>
+                    <button class="mode-tab" id="btnModeGuide" onclick="switchViewMode('guide')">Concept &amp; Theory Guide</button>
+                </div>
+            </div>
+            <div class="telemetry-group">
+                <div class="stat-chip">Size: <b id="statSize">3</b></div>
+                <div class="stat-chip">First: <b id="statFirst">10</b></div>
+                <div class="stat-chip">Last: <b id="statLast">30</b></div>
+            </div>
+        </div>
+
+        <div class="workspace-grid" id="labView">
+            <div class="lab-main">
+                <div class="card">
+                    <div class="controls-bar">
+                        <div class="control-block">
+                            <span class="control-label">Container &amp; Element</span>
+                            <div class="control-group">
+                                <select id="setMode" class="input-field" style="width:205px;" onchange="switchSetMode()">
+                                    <option value="set">std::set (Sorted • O(log n))</option>
+                                    <option value="uset">std::unordered_set (Hash • O(1))</option>
+                                </select>
+                                <input type="number" id="setVal" class="input-field" placeholder="Value" value="15">
+                                <button class="btn btn-primary" onclick="setInsert()">Insert</button>
+                                <button class="btn btn-outline" onclick="setSearch()">Search</button>
+                                <button class="btn btn-outline" onclick="clearSet()">Clear</button>
+                            </div>
+                        </div>
+                        <div class="controls-divider"></div>
+                        <div class="control-block">
+                            <span class="control-label">Dataset</span>
+                            <div class="control-group">
+                                <button class="btn btn-outline" onclick="downloadSampleFile()">Sample CSV</button>
+                                <div class="file-upload-btn">
+                                    <button class="btn btn-outline">Import CSV</button>
+                                    <input type="file" id="csvFileInput" accept=".csv, .txt" onchange="handleFileUploadSet(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="board-card">
+                    <div id="stepBarMount"></div>
+                    <div class="board-stage">
+                        <div class="stage-hud-mount"></div>
+                        <div class="set-canvas" id="setCanvas"></div>
+                    </div>
+                    <div class="board-footer">
+                        <span>Unique elements only (no duplicates!). Click any element to Delete it.</span>
+                        <span class="trace-log" id="traceLog">Ready — std::set initialized</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lab-sidebar">
+                <div class="card">
+                    <div class="card-title"><span>Explanation Notes (ملاحظات الشرح)</span></div>
+                    <div class="notes-content" id="taNotes">
+                        أهلاً بك في <b>std::set</b> (مجموعة العناصر الفريدة) 🎯!<br>
+                        • لا تسمح بالتكرار أبداً — لو ضفت نفس القيمة مرتين بتتخزن مرة واحدة فقط.<br>
+                        • في <code>std::set</code> العناصر بتترتب تلقائياً في <b>O(log n)</b>، أما <code>unordered_set</code> فبتتخزن بالـ Hash في <b>O(1)</b> من غير ترتيب!
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Operation Complexity</span>
+                        <button class="btn btn-outline btn-sm" onclick="explainComplexity()">Explain Complexity</button>
+                    </div>
+                    <div class="complexity-row"><span>Insert / Search / Erase</span><span class="complexity-val" id="timeComplexity">O(log n)</span></div>
+                    <div class="complexity-row" style="margin-bottom:0;"><span>Space Complexity</span><span class="complexity-val" id="spaceComplexity">O(n)</span></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span>C++ Implementation</span></div>
+                    <div class="code-box" id="cppCode">#include &lt;set&gt;
+set&lt;string&gt; st;
+st.insert("15"); // unique &amp; sorted!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-container" id="guideView">
+            <div class="guide-card">
+                <h3>يعني إيه std::set؟</h3>
+                <p>الـ <b>std::set</b> هي حاوية تخزن عناصر <b>فريدة فقط (No Duplicates)</b>، وبتحافظ على ترتيبها تصاعدياً تلقائياً باستخدام Red-Black Tree.</p>
+                <ul>
+                    <li><b>Unique:</b> أي تكرار بيتم تجاهله تلقائياً.</li>
+                    <li><b>Sorted:</b> العناصر دايماً مترتبة في <code>std::set</code>.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>جدول الكومبلكسيتي</h3>
+                <table class="guide-table">
+                    <tr><th>Operation</th><th>std::set</th><th>std::unordered_set</th></tr>
+                    <tr><td>insert(x)</td><td><b>O(log n)</b></td><td><b>O(1)</b> avg</td></tr>
+                    <tr><td>find(x)</td><td><b>O(log n)</b></td><td><b>O(1)</b> avg</td></tr>
+                    <tr><td>erase(x)</td><td><b>O(log n)</b></td><td><b>O(1)</b> avg</td></tr>
+                </table>
+            </div>
+
+            <div class="guide-card guide-span-2">
+                <h3>مقارنة: std::set vs std::unordered_set</h3>
+                <table class="guide-table">
+                    <tr><th>Feature</th><th>std::set</th><th>std::unordered_set</th></tr>
+                    <tr><td>Internal Structure</td><td>Red-Black Tree (Sorted)</td><td>Hash Table (Unsorted)</td></tr>
+                    <tr><td>Order of Elements</td><td>Always Sorted</td><td>No specific order</td></tr>
+                    <tr><td>When to use?</td><td>When you need sorted unique items</td><td>When you only need fastest O(1) lookup</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="node-popover" id="nodePopover">
+        <div class="popover-header" id="popoverTitle">Element</div>
+        <button class="popover-btn danger" onclick="popoverDeleteSet()">Delete this element</button>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        document.getElementById('appSidebar').innerHTML = buildSidebarHTML('set');
+        document.getElementById('stepBarMount').innerHTML = buildStepToolbarHTML();
+        document.querySelector('.stage-hud-mount').innerHTML = buildStageHudHTML('', 'O(log n)');
+
+        let setItems = [10, 20, 30];
+        let selectedVal = null;
+        let isAnimating = false;
+
+        const setPlayer = new StepHistoryPlayer('', (s) => {
+            renderSet(s.activeIdx ?? -1, s.activeCls || '', s.items);
+            if (s.trace) document.getElementById('traceLog').innerText = s.trace;
+            if (s.notes !== undefined) setInfo(s.notes, s.bigO || 'O(log n)', 'O(n)', s.cpp || '', s.line ?? -1);
+        }, () => { isAnimating = false; });
+
+        async function initSet() {
+            const mode = document.getElementById('setMode').value;
+            const data = await callCppBackend(mode === 'uset' ? '/uset/state' : '/set/state');
+            if (Array.isArray(data)) setItems = data;
+            renderSet();
+        }
+
+        function switchSetMode() {
+            if (isAnimating) return;
+            const mode = document.getElementById('setMode').value;
+            const bigO = mode === 'uset' ? 'O(1)' : 'O(log n)';
+            setPlayer.reset(mode === 'uset' ? 'Switched to std::unordered_set (Hash)' : 'Switched to std::set (Sorted)', bigO);
+            document.getElementById('timeComplexity').innerText = mode === 'uset' ? 'O(1) avg' : 'O(log n)';
+            initSet();
+        }
+
+        initSet();
+        renderHighlightedCpp('cppCode', document.getElementById('cppCode').innerText, -1);
+
+        function renderSet(activeIdx = -1, activeCls = '', listOverride = null) {
+            const view = listOverride || setItems;
+            let scale = 1;
+            if (view.length <= 1) scale = 1.35;
+            else if (view.length <= 3) scale = 1.15;
+            else if (view.length > 6) scale = Math.max(0.78, 1.05 - (view.length - 6) * 0.04);
+            document.documentElement.style.setProperty('--set-scale', scale);
+
+            document.getElementById('statSize').innerText = view.length;
+            document.getElementById('statFirst').innerText = view.length ? view[0] : 'none';
+            document.getElementById('statLast').innerText = view.length ? view[view.length - 1] : 'none';
+
+            const canvas = document.getElementById('setCanvas');
+            canvas.innerHTML = '';
+            if (view.length === 0) {
+                canvas.innerHTML = `<span style="color:var(--text-muted); font-family:'JetBrains Mono'; font-size:13px;">Set is empty (size = 0)</span>`;
+                return;
+            }
+            view.forEach((v, idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'set-chip' + (idx === activeIdx && activeCls ? ` ${activeCls}` : '');
+                chip.innerText = v;
+                chip.onclick = (e) => {
+                    e.stopPropagation();
+                    if (isAnimating) return;
+                    selectedVal = v;
+                    const pop = document.getElementById('nodePopover');
+                    document.getElementById('popoverTitle').innerText = `Element ("${v}")`;
+                    pop.style.left = `${e.clientX}px`;
+                    pop.style.top = `${e.clientY + 12}px`;
+                    pop.classList.add('open');
+                };
+                canvas.appendChild(chip);
+            });
+        }
+
+        async function setInsert() {
+            if (isAnimating) return;
+            const raw = document.getElementById('setVal').value.trim();
+            const val = parseInt(raw);
+            if (isNaN(val)) return;
+            isAnimating = true;
+            const mode = document.getElementById('setMode').value;
+            const ep = mode === 'uset' ? '/uset/insert' : '/set/insert';
+            const bigO = mode === 'uset' ? 'O(1)' : 'O(log n)';
+            const before = [...setItems];
+            const hadAlready = before.includes(val);
+
+            const data = await callCppBackend(`${ep}?val=${val}`);
+            if (Array.isArray(data)) setItems = data.map(Number);
+            else if (!hadAlready) {
+                setItems.push(val);
+                if (mode === 'set') setItems.sort((a, b) => a - b);
+            }
+            const after = [...setItems];
+            const newIdx = after.indexOf(val);
+            const cpp = mode === 'uset'
+                ? `unordered_set<int> ust;\nust.insert(${val}); // O(1) avg (Hash)`
+                : `set<int> st;\nst.insert(${val}); // O(log n) sorted & unique`;
+
+            const steps = [];
+            if (mode === 'set' && before.length > 0) {
+                let l = 0, r = before.length - 1, ops = 0;
+                while (l <= r) {
+                    ops++;
+                    const mid = Math.floor((l + r) / 2);
+                    steps.push({ items: before, activeIdx: mid, activeCls: 'set-visiting', ops, bigO, line: 1, cpp, desc: `Comparing ${val} with ${before[mid]} to find sorted spot`, trace: `> compare ${val} vs ${before[mid]}`, notes: `بنقارن <b>${val}</b> مع <b>${before[mid]}</b> عشان نعرف مكانها المترتب الصح في الشجرة.` });
+                    if (before[mid] === val) break;
+                    if (val < before[mid]) r = mid - 1; else l = mid + 1;
+                }
+            }
+            steps.push({
+                items: after, activeIdx: newIdx, activeCls: 'set-found',
+                ops: Math.max(1, steps.length + (hadAlready ? 0 : 1)), bigO, line: 1, cpp,
+                desc: hadAlready ? `${val} already exists — duplicate ignored!` : `Inserted ${val} at #${newIdx + 1} (${mode === 'set' ? 'sorted' : 'hashed'})`,
+                trace: `> insert(${val})`,
+                notes: hadAlready ? `الرقم <b>${val}</b> موجود بالفعل — الـ Set بتمنع التكرار!` : `تمت إضافة <b>${val}</b> في مكانه المترتب (#${newIdx + 1}) بنجاح!`
+            });
+            setPlayer.play(steps, 460);
+        }
+
+        async function setSearch() {
+            if (isAnimating || setItems.length === 0) return;
+            const val = parseInt(document.getElementById('setVal').value.trim());
+            if (isNaN(val)) return;
+            isAnimating = true;
+            const mode = document.getElementById('setMode').value;
+            const bigO = mode === 'uset' ? 'O(1)' : 'O(log n)';
+            const snap = [...setItems];
+            const cpp = mode === 'uset'
+                ? `bool found = (ust.find(${val}) != ust.end()); // O(1)`
+                : `bool found = (st.find(${val}) != st.end()); // O(log n)`;
+            const steps = [];
+            if (mode === 'set') {
+                let l = 0, r = snap.length - 1, ops = 0, foundIdx = -1;
+                while (l <= r) {
+                    ops++;
+                    const mid = Math.floor((l + r) / 2);
+                    if (snap[mid] === val) {
+                        foundIdx = mid;
+                        steps.push({ items: snap, activeIdx: mid, activeCls: 'set-found', ops, bigO, line: 0, cpp, desc: `Found ${val} at #${mid + 1} in ${ops} steps!`, trace: `> find(${val}) -> found`, notes: `لقينا <b>${val}</b> في <b>${ops}</b> خطوات باستخدام بحث الشجرة <b>O(log n)</b>!` });
+                        break;
+                    }
+                    steps.push({ items: snap, activeIdx: mid, activeCls: 'set-visiting', ops, bigO, line: 0, cpp, desc: `Checking ${snap[mid]} ≠ ${val}`, trace: `> step ${ops}: check ${snap[mid]}`, notes: `بنقارن ${val} مع <b>${snap[mid]}</b> ونروح ${val < snap[mid] ? 'شمال' : 'يمين'}.` });
+                    if (val < snap[mid]) r = mid - 1; else l = mid + 1;
+                }
+                if (foundIdx === -1) steps.push({ items: snap, activeIdx: -1, activeCls: '', ops, bigO, line: 0, cpp, desc: `${val} not found (${ops} steps)`, trace: `> find(${val}) -> not found`, notes: `الرقم <b>${val}</b> غير موجود في المجموعة.` });
+            } else {
+                const idx = snap.indexOf(val);
+                steps.push({ items: snap, activeIdx: idx, activeCls: idx !== -1 ? 'set-found' : '', ops: 1, bigO, line: 0, cpp, desc: idx !== -1 ? `Hashed & found ${val} in O(1)!` : `${val} not in unordered_set`, trace: `> find(${val})`, notes: idx !== -1 ? `لقينا <b>${val}</b> مباشرة بالـ Hash في <b>O(1)</b>!` : `الرقم <b>${val}</b> غير موجود.` });
+            }
+            setPlayer.play(steps, 480);
+        }
+
+        async function popoverDeleteSet() {
+            document.getElementById('nodePopover').classList.remove('open');
+            if (isAnimating || !selectedVal) return;
+            isAnimating = true;
+            const mode = document.getElementById('setMode').value;
+            const before = [...setItems];
+            const delIdx = before.indexOf(selectedVal);
+            const data = await callCppBackend(`${mode === 'uset' ? '/uset/delete' : '/set/delete'}?val=${encodeURIComponent(selectedVal)}`);
+            if (Array.isArray(data)) setItems = data;
+            else setItems = setItems.filter(x => x !== selectedVal);
+            const after = [...setItems];
+            const cpp = `st.erase("${selectedVal}");`;
+            setPlayer.play([
+                { items: before, activeIdx: delIdx, activeCls: 'set-deleting', ops: 1, bigO: mode === 'uset' ? 'O(1)' : 'O(log n)', line: 0, cpp, desc: `Erasing "${selectedVal}"`, trace: `> erase("${selectedVal}")`, notes: `حذف <b>${selectedVal}</b> من المجموعة.` },
+                { items: after, activeIdx: -1, activeCls: '', ops: 1, bigO: mode === 'uset' ? 'O(1)' : 'O(log n)', line: 0, cpp, desc: `Erased "${selectedVal}"`, trace: `> erase("${selectedVal}")`, notes: `تم الحذف بنجاح.` }
+            ], 450);
+        }
+
+        async function clearSet() {
+            if (isAnimating) return;
+            const mode = document.getElementById('setMode').value;
+            await callCppBackend(mode === 'uset' ? '/uset/clear' : '/set/clear');
+            setItems = [];
+            setPlayer.reset('Set cleared', mode === 'uset' ? 'O(1)' : 'O(log n)');
+            document.getElementById('traceLog').innerText = `> clear()`;
+            renderSet();
+        }
+
+        function explainComplexity() { setSearch(); }
+        function setInfo(notes, time, space, cpp, activeLine = -1) {
+            document.getElementById('taNotes').innerHTML = notes;
+            document.getElementById('timeComplexity').innerText = time;
+            document.getElementById('spaceComplexity').innerText = space;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
+        }
+        function downloadSampleFile() {
+            const blob = new Blob(["Values\n10\n20\n30\n20\n40"], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "sample_set.csv";
+            link.click();
+        }
+        async function handleFileUploadSet(event) {
+            if (isAnimating) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const rows = e.target.result.split(/\r?\n/).map(r => r.trim()).filter(r => r.length > 0);
+                if (rows.length > 0 && rows[0].toLowerCase() === 'values') rows.shift();
+                const mode = document.getElementById('setMode').value;
+                await callCppBackend(mode === 'uset' ? '/uset/clear' : '/set/clear');
+                setItems = [];
+                for (let r of rows) {
+                    const data = await callCppBackend(`${mode === 'uset' ? '/uset/insert' : '/set/insert'}?val=${encodeURIComponent(r)}`);
+                    if (Array.isArray(data)) setItems = data;
+                    else if (!setItems.includes(r)) { setItems.push(r); if (mode === 'set') setItems.sort((a, b) => a.localeCompare(b)); }
+                }
+                renderSet();
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

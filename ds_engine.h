@@ -4,6 +4,10 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <map>
+#include <unordered_map>
+#include <set>
+#include <unordered_set>
 
 using namespace std;
 
@@ -387,6 +391,110 @@ public:
     }
 
     ~bst() { destroyTree(root); }
+};
+
+// ==================== 5. STL MAP (std::map) ====================
+class stl_map {
+public:
+    map<string, string> mp;
+
+    stl_map() {
+        mp["Ali"] = "95";
+        mp["Mona"] = "88";
+        mp["Ziad"] = "91";
+    }
+
+    void insert_kv(string k, string v) {
+        mp[k] = v;
+        cout << "[Map] mp[\"" << k << "\"] = \"" << v << "\"\n";
+    }
+
+    void erase_key(string k) {
+        mp.erase(k);
+        cout << "[Map] erased \"" << k << "\"\n";
+    }
+
+    void clear() {
+        mp.clear();
+        cout << "[Map] Cleared\n";
+    }
+
+    string toJSON() {
+        ostringstream ss;
+        ss << "[";
+        bool first = true;
+        for (auto it = mp.begin(); it != mp.end(); ++it) {
+            if (!first) ss << ",";
+            first = false;
+            ss << "{\"key\":\"" << escapeJSON(it->first) << "\",\"val\":\"" << escapeJSON(it->second) << "\"}";
+        }
+        ss << "]";
+        return ss.str();
+    }
+};
+
+// ==================== 6. STL UNORDERED_MAP ====================
+class stl_unordered_map {
+public:
+    unordered_map<string, string> ump;
+
+    stl_unordered_map() {
+        ump["Ali"] = "95";
+        ump["Mona"] = "88";
+        ump["Ziad"] = "91";
+    }
+
+    void insert_kv(string k, string v) { ump[k] = v; }
+    void erase_key(string k) { ump.erase(k); }
+    void clear() { ump.clear(); }
+
+    string toJSON() {
+        ostringstream ss;
+        ss << "[";
+        bool first = true;
+        for (auto it = ump.begin(); it != ump.end(); ++it) {
+            if (!first) ss << ",";
+            first = false;
+            ss << "{\"key\":\"" << escapeJSON(it->first) << "\",\"val\":\"" << escapeJSON(it->second) << "\"}";
+        }
+        ss << "]";
+        return ss.str();
+    }
+};
+
+// ==================== 7. STL SET & UNORDERED_SET ====================
+class stl_set {
+public:
+    set<int> st;
+    stl_set() { st.insert(10); st.insert(20); st.insert(30); }
+    void insert_val(string v) { st.insert(atoi(v.c_str())); }
+    void erase_val(string v) { st.erase(atoi(v.c_str())); }
+    void clear() { st.clear(); }
+    string toJSON() {
+        ostringstream ss; ss << "["; bool first = true;
+        for (auto it = st.begin(); it != st.end(); ++it) {
+            if (!first) ss << ","; first = false;
+            ss << *it;
+        }
+        ss << "]"; return ss.str();
+    }
+};
+
+class stl_unordered_set {
+public:
+    unordered_set<int> ust;
+    stl_unordered_set() { ust.insert(10); ust.insert(20); ust.insert(30); }
+    void insert_val(string v) { ust.insert(atoi(v.c_str())); }
+    void erase_val(string v) { ust.erase(atoi(v.c_str())); }
+    void clear() { ust.clear(); }
+    string toJSON() {
+        ostringstream ss; ss << "["; bool first = true;
+        for (auto it = ust.begin(); it != ust.end(); ++it) {
+            if (!first) ss << ","; first = false;
+            ss << *it;
+        }
+        ss << "]"; return ss.str();
+    }
 };
 
 #endif

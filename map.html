@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STL Map (std::map) | DSA Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root { --map-scale: 1; }
+        .map-canvas {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: calc(14px * var(--map-scale));
+            width: 100%;
+            padding: 16px 10px;
+        }
+        .map-pair {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .map-pair:hover { transform: translateY(-3px); }
+        .map-idx-tag {
+            font-size: calc(11px * var(--map-scale));
+            font-weight: 700;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: calc(5px * var(--map-scale));
+        }
+        .map-box {
+            display: flex;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg-surface);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+        .map-pair:hover .map-box { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+        .map-key {
+            padding: calc(12px * var(--map-scale)) calc(16px * var(--map-scale));
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: calc(14px * var(--map-scale));
+            border-right: 1.5px solid var(--border);
+        }
+        .map-val {
+            padding: calc(12px * var(--map-scale)) calc(16px * var(--map-scale));
+            color: var(--text-primary);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: calc(14px * var(--map-scale));
+            min-width: calc(48px * var(--map-scale));
+            text-align: center;
+        }
+        .map-visiting { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; transform: translateY(-4px) scale(1.04); }
+        .map-found { border-color: var(--success) !important; background: var(--success-soft) !important; box-shadow: 0 0 0 3px var(--success-soft) !important; animation: mapPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.25); }
+        .map-deleting { border-color: var(--danger) !important; background: var(--danger-soft) !important; transform: scale(0.92); opacity: 0.7; }
+        @keyframes mapPopIn { 0% { opacity: 0; transform: scale(0.65) translateY(14px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-content">
+        <div class="top-subbar">
+            <div class="page-title-group">
+                <h1 class="page-title" id="mapPageTitle">STL Map (std::map vs unordered_map)</h1>
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="btnModeLab" onclick="switchViewMode('lab')">Interactive Lab</button>
+                    <button class="mode-tab" id="btnModeGuide" onclick="switchViewMode('guide')">Concept &amp; Theory Guide</button>
+                </div>
+            </div>
+            <div class="telemetry-group">
+                <div class="stat-chip">Size: <b id="statSize">3</b></div>
+                <div class="stat-chip">First: <b id="statFirst">Ali</b></div>
+                <div class="stat-chip">Last: <b id="statLast">Ziad</b></div>
+            </div>
+        </div>
+
+        <!-- LAB VIEW -->
+        <div class="workspace-grid" id="labView">
+            <div class="lab-main">
+                <div class="card">
+                    <div class="controls-bar">
+                        <div class="control-block">
+                            <span class="control-label">Container &amp; Key-Value</span>
+                            <div class="control-group">
+                                <select id="mapMode" class="input-field" style="width:205px;" onchange="switchMapMode()">
+                                    <option value="map">std::map (Sorted • O(log n))</option>
+                                    <option value="umap">std::unordered_map (Hash • O(1))</option>
+                                </select>
+                                <input type="text" id="mapKey" class="input-field" placeholder="Key" value="Omar">
+                                <input type="text" id="mapVal" class="input-field" placeholder="Value" value="99">
+                                <button class="btn btn-primary" onclick="mapInsert()">Insert / Update</button>
+                                <button class="btn btn-outline" onclick="mapSearch()">Search Key</button>
+                                <button class="btn btn-outline" onclick="clearMap()">Clear</button>
+                            </div>
+                        </div>
+                        <div class="controls-divider"></div>
+                        <div class="control-block">
+                            <span class="control-label">Dataset</span>
+                            <div class="control-group">
+                                <button class="btn btn-outline" onclick="downloadSampleFile()">Sample CSV</button>
+                                <div class="file-upload-btn">
+                                    <button class="btn btn-outline">Import CSV</button>
+                                    <input type="file" id="csvFileInput" accept=".csv, .txt" onchange="handleFileUploadMap(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="board-card">
+                    <div id="stepBarMount"></div>
+                    <div class="board-stage">
+                        <div class="stage-hud-mount"></div>
+                        <div class="map-canvas" id="mapCanvas"></div>
+                    </div>
+                    <div class="board-footer">
+                        <span>Keys stay sorted automatically (Red-Black Tree). Click any pair to Delete it.</span>
+                        <span class="trace-log" id="traceLog">Ready — std::map initialized</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lab-sidebar">
+                <div class="card">
+                    <div class="card-title"><span>Explanation Notes (ملاحظات الشرح)</span></div>
+                    <div class="notes-content" id="taNotes">
+                        أهلاً بك في <b>std::map</b> (مكتبة الـ STL) 🗺️!<br>
+                        • بتخزن البيانات في صورة أزواج <b>(Key → Value)</b>، وكل <b>Key</b> فريد ومينفعش يتكرر.<br>
+                        • الـ <code>std::map</code> بترتب المفاتيح <b>تلقائياً</b> (تصاعدياً / أبجدياً) لأنها مبنية داخلياً على شجرة متوازنة (Red-Black Tree)!
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Operation Complexity</span>
+                        <button class="btn btn-outline btn-sm" onclick="explainComplexity()">Explain Complexity</button>
+                    </div>
+                    <div class="complexity-row"><span>Insert / Search / Erase</span><span class="complexity-val" id="timeComplexity">O(log n)</span></div>
+                    <div class="complexity-row" style="margin-bottom:0;"><span>Space Complexity</span><span class="complexity-val" id="spaceComplexity">O(n)</span></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span>C++ Implementation</span></div>
+                    <div class="code-box" id="cppCode">#include &lt;map&gt;
+map&lt;string, string&gt; mp;
+mp["Ali"] = "95"; // sorted by key!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONCEPT & THEORY GUIDE -->
+        <div class="guide-container" id="guideView">
+            <div class="guide-card">
+                <h3>يعني إيه std::map؟</h3>
+                <p>الـ <b>std::map</b> في C++ STL هي حاوية (Associative Container) بتربط كل مفتاح فريد <b>Key</b> بقيمة <b>Value</b>، وبتحافظ على ترتيب المفاتيح تلقائياً.</p>
+                <ul>
+                    <li><b>Sorted Keys:</b> المفاتيح دايماً مترتبة تصاعدياً (أو أبجدياً).</li>
+                    <li><b>Unique Keys:</b> لو كتبت <code>mp["Ali"] = "100"</code> وكان موجود قبل كده، بتحدّث قيمته ومش بتكرره.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>جدول الكومبلكسيتي (Big-O Cheat Sheet)</h3>
+                <table class="guide-table">
+                    <tr><th>Operation</th><th>Time Complexity</th><th>Why?</th></tr>
+                    <tr><td>mp[key] = val</td><td><b>O(log n)</b></td><td>Balanced Red-Black Tree</td></tr>
+                    <tr><td>mp.find(key)</td><td><b>O(log n)</b></td><td>Binary tree search</td></tr>
+                    <tr><td>mp.erase(key)</td><td><b>O(log n)</b></td><td>Tree delete + rebalance</td></tr>
+                </table>
+            </div>
+
+            <div class="guide-card guide-span-2">
+                <h3>الفرق بين std::map و std::unordered_map</h3>
+                <table class="guide-table">
+                    <tr><th>Feature</th><th>std::map</th><th>std::unordered_map</th></tr>
+                    <tr><td>Internal Structure</td><td>Red-Black Tree (Sorted)</td><td>Hash Table (Unsorted)</td></tr>
+                    <tr><td>Average Search / Insert</td><td><b>O(log n)</b></td><td><b>O(1)</b></td></tr>
+                    <tr><td>Order of Elements</td><td>Always Sorted by Key</td><td>No specific order</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="node-popover" id="nodePopover">
+        <div class="popover-header" id="popoverTitle">Key</div>
+        <button class="popover-btn danger" onclick="popoverDeleteKey()">Delete this key</button>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        document.getElementById('appSidebar').innerHTML = buildSidebarHTML('map');
+        document.getElementById('stepBarMount').innerHTML = buildStepToolbarHTML();
+        document.querySelector('.stage-hud-mount').innerHTML = buildStageHudHTML('', 'O(log n)');
+
+        let mapEntries = [
+            { key: "Ali", val: "95" },
+            { key: "Mona", val: "88" },
+            { key: "Ziad", val: "91" }
+        ];
+        let selectedKey = null;
+        let isAnimating = false;
+
+        const mapPlayer = new StepHistoryPlayer('', (s) => {
+            renderMap(s.activeIdx ?? -1, s.activeCls || '', s.entries);
+            if (s.trace) document.getElementById('traceLog').innerText = s.trace;
+            if (s.notes !== undefined) setInfo(s.notes, s.bigO || 'O(log n)', 'O(n)', s.cpp || '', s.line ?? -1);
+        }, () => { isAnimating = false; });
+
+        async function initMap() {
+            const mode = document.getElementById('mapMode').value;
+            const ep = mode === 'umap' ? '/umap/state' : '/map/state';
+            const data = await callCppBackend(ep);
+            if (Array.isArray(data)) mapEntries = data;
+            renderMap();
+        }
+
+        function switchMapMode() {
+            if (isAnimating) return;
+            const mode = document.getElementById('mapMode').value;
+            const bigO = mode === 'umap' ? 'O(1)' : 'O(log n)';
+            mapPlayer.reset(mode === 'umap' ? 'Switched to std::unordered_map (Hash)' : 'Switched to std::map (Sorted)', bigO);
+            document.getElementById('timeComplexity').innerText = mode === 'umap' ? 'O(1) avg' : 'O(log n)';
+            document.getElementById('taNotes').innerHTML = mode === 'umap'
+                ? `<b>std::unordered_map (Hash Table):</b><br>• المفاتيح <b>مش مترتبة</b>، بس الوصول ليها شبه فوري في <b>O(1)</b> باستخدام دالة Hash!`
+                : `<b>std::map (Red-Black Tree):</b><br>• كل مفتاح بيتحط في مكانه <b>المترتب أبجدياً/تصاعدياً</b> تلقائياً، حتى لو دخلتيه في أي وقت!`;
+            initMap();
+        }
+
+        initMap();
+        renderHighlightedCpp('cppCode', document.getElementById('cppCode').innerText, -1);
+
+        function updateMapScale(count) {
+            let scale = 1;
+            if (count <= 1) scale = 1.35;
+            else if (count <= 3) scale = 1.15;
+            else if (count <= 5) scale = 1.02;
+            else scale = Math.max(0.78, 1.02 - (count - 5) * 0.04);
+            document.documentElement.style.setProperty('--map-scale', scale);
+        }
+
+        function renderMap(activeIdx = -1, activeCls = '', listOverride = null) {
+            const view = listOverride || mapEntries;
+            updateMapScale(view.length);
+            document.getElementById('statSize').innerText = view.length;
+            document.getElementById('statFirst').innerText = view.length ? view[0].key : 'none';
+            document.getElementById('statLast').innerText = view.length ? view[view.length - 1].key : 'none';
+
+            const canvas = document.getElementById('mapCanvas');
+            canvas.innerHTML = '';
+            if (view.length === 0) {
+                canvas.innerHTML = `<span style="color:var(--text-muted); font-family:'JetBrains Mono'; font-size:13px;">std::map is empty (size = 0)</span>`;
+                return;
+            }
+            view.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'map-pair';
+                div.onclick = (e) => openMapMenu(e, item.key);
+                const boxCls = idx === activeIdx ? activeCls : '';
+                div.innerHTML = `
+                    <span class="map-idx-tag">sorted #${idx + 1}</span>
+                    <div class="map-box ${boxCls}">
+                        <div class="map-key">${item.key}</div>
+                        <div class="map-val">${item.val}</div>
+                    </div>
+                `;
+                canvas.appendChild(div);
+            });
+        }
+
+        function openMapMenu(event, key) {
+            event.stopPropagation();
+            if (isAnimating) return;
+            selectedKey = key;
+            const pop = document.getElementById('nodePopover');
+            document.getElementById('popoverTitle').innerText = `Key ("${key}")`;
+            pop.style.left = `${event.clientX}px`;
+            pop.style.top = `${event.clientY + 12}px`;
+            pop.classList.add('open');
+        }
+
+        async function mapInsert() {
+            if (isAnimating) return;
+            const key = document.getElementById('mapKey').value.trim();
+            const val = document.getElementById('mapVal').value.trim();
+            if (!key || !val) return;
+            isAnimating = true;
+            const mode = document.getElementById('mapMode').value;
+            const ep = mode === 'umap' ? '/umap/insert' : '/map/insert';
+            const bigO = mode === 'umap' ? 'O(1)' : 'O(log n)';
+
+            const data = await callCppBackend(`${ep}?key=${encodeURIComponent(key)}&val=${encodeURIComponent(val)}`);
+            if (Array.isArray(data)) mapEntries = data;
+            else {
+                const idx = mapEntries.findIndex(x => x.key === key);
+                if (idx !== -1) mapEntries[idx].val = val;
+                else {
+                    mapEntries.push({ key, val });
+                    if (mode === 'map') mapEntries.sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
+                }
+            }
+            const after = mapEntries.map(x => ({ ...x }));
+            const newIdx = after.findIndex(x => x.key === key);
+            const ops = mode === 'umap' ? 1 : Math.max(1, Math.ceil(Math.log2(after.length + 1)));
+            const cpp = mode === 'umap'
+                ? `unordered_map<string, string> ump;\nump["${key}"] = "${val}"; // O(1) avg (Hash)`
+                : `map<string, string> mp;\nmp["${key}"] = "${val}"; // O(log n) sorted by key!`;
+            mapPlayer.play([
+                {
+                    entries: after, activeIdx: newIdx, activeCls: 'map-found', ops, bigO, line: 1, cpp,
+                    desc: mode === 'umap' ? `Hashed "${key}" → "${val}" in O(1) (unsorted)` : `Inserted "${key}" → "${val}" at sorted position #${newIdx + 1}`,
+                    trace: `> ${mode === 'umap' ? 'ump' : 'mp'}["${key}"] = "${val}"`,
+                    notes: mode === 'umap'
+                        ? `<b>إضافة (${key}) في unordered_map:</b><br>اتحسب له Hash واتخزن مباشرة في <b>O(1)</b> من غير ترتيب.`
+                        : `<b>إضافة (${key}) في std::map:</b><br>بص على الترتيب! الـ <code>map</code> قارنت <b>"${key}"</b> بباقي المفاتيح وحطته في مكانه المترتب أبجدياً (#${newIdx + 1}) في <b>O(log n)</b>.`
+                }
+            ], 450);
+        }
+
+        async function mapSearch() {
+            if (isAnimating || mapEntries.length === 0) return;
+            const key = document.getElementById('mapKey').value.trim();
+            if (!key) return;
+            isAnimating = true;
+
+            const snap = mapEntries.map(x => ({ ...x }));
+            const cpp = `auto it = mp.find("${key}");
+if (it != mp.end())
+    cout << it->second;`;
+            let l = 0, r = snap.length - 1, ops = 0, foundIdx = -1;
+            const steps = [];
+            while (l <= r) {
+                ops++;
+                const mid = Math.floor((l + r) / 2);
+                const cmp = key.localeCompare(snap[mid].key);
+                if (cmp === 0) {
+                    foundIdx = mid;
+                    steps.push({ entries: snap, activeIdx: mid, activeCls: 'map-found', ops, bigO: 'O(log n)', line: 2, cpp, desc: `Found "${key}" → "${snap[mid].val}" in ${ops} comparisons!`, trace: `> mp.find("${key}") = "${snap[mid].val}"`, notes: `<b>تم العثور على "${key}":</b><br>قيمتها <b>${snap[mid].val}</b>! لقيناها في <b>${ops}</b> مقارنات بس بفضل ترتيب الشجرة <b>O(log n)</b>.` });
+                    break;
+                }
+                steps.push({ entries: snap, activeIdx: mid, activeCls: 'map-visiting', ops, bigO: 'O(log n)', line: 0, cpp, desc: `Comparing "${key}" with "${snap[mid].key}"`, trace: `> step ${ops}: check "${snap[mid].key}"`, notes: `بنقارن <b>${key}</b> مع <b>${snap[mid].key}</b> ونكمل في النص المناسب.` });
+                if (cmp < 0) r = mid - 1; else l = mid + 1;
+            }
+            if (foundIdx === -1) {
+                steps.push({ entries: snap, activeIdx: -1, activeCls: '', ops, bigO: 'O(log n)', line: 1, cpp, desc: `Key "${key}" not found (${ops} steps)`, trace: `> "${key}" not found`, notes: `المفتاح <b>${key}</b> غير موجود في الـ map.` });
+            }
+            mapPlayer.play(steps, 550);
+        }
+
+        async function popoverDeleteKey() {
+            document.getElementById('nodePopover').classList.remove('open');
+            if (isAnimating || !selectedKey) return;
+            isAnimating = true;
+            const before = mapEntries.map(x => ({ ...x }));
+            const delIdx = before.findIndex(x => x.key === selectedKey);
+
+            const mode = document.getElementById('mapMode').value;
+            const ep = mode === 'umap' ? '/umap/delete' : '/map/delete';
+            const data = await callCppBackend(`${ep}?key=${encodeURIComponent(selectedKey)}`);
+            if (Array.isArray(data)) mapEntries = data;
+            else mapEntries = mapEntries.filter(x => x.key !== selectedKey);
+            const after = mapEntries.map(x => ({ ...x }));
+
+            const cpp = `mp.erase("${selectedKey}"); // O(log n)`;
+            mapPlayer.play([
+                { entries: before, activeIdx: delIdx, activeCls: 'map-deleting', ops: 1, bigO: 'O(log n)', line: 0, cpp, desc: `Targeting "${selectedKey}" for erase()`, trace: `> erase("${selectedKey}")`, notes: `تحديد المفتاح <b>${selectedKey}</b> للحذف.` },
+                { entries: after, activeIdx: -1, activeCls: '', ops: Math.max(1, Math.ceil(Math.log2(before.length + 1))), bigO: 'O(log n)', line: 0, cpp, desc: `Erased "${selectedKey}" — remaining keys stay sorted`, trace: `> mp.erase("${selectedKey}")`, notes: `تم حذف <b>${selectedKey}</b> وبقية المفاتيح فضلت مترتبة.` }
+            ], 500);
+        }
+
+        async function clearMap() {
+            if (isAnimating) return;
+            const mode = document.getElementById('mapMode').value;
+            await callCppBackend(mode === 'umap' ? '/umap/clear' : '/map/clear');
+            mapEntries = [];
+            mapPlayer.reset(`${mode === 'umap' ? 'std::unordered_map' : 'std::map'} cleared`, mode === 'umap' ? 'O(1)' : 'O(log n)');
+            document.getElementById('traceLog').innerText = `> clear()`;
+            renderMap();
+        }
+
+        function explainComplexity() {
+            mapSearch();
+        }
+
+        function setInfo(notes, time, space, cpp, activeLine = -1) {
+            document.getElementById('taNotes').innerHTML = notes;
+            document.getElementById('timeComplexity').innerText = time;
+            document.getElementById('spaceComplexity').innerText = space;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
+        }
+
+        function downloadSampleFile() {
+            const blob = new Blob(["Key,Value\nAhmed,90\nSara,96\nKareem,84"], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "sample_map.csv";
+            link.click();
+        }
+
+        async function handleFileUploadMap(event) {
+            if (isAnimating) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const rows = e.target.result.split(/\r?\n/).map(r => r.trim()).filter(r => r.length > 0);
+                if (rows.length > 0 && rows[0].toLowerCase().startsWith('key')) rows.shift();
+                isAnimating = true;
+                await callCppBackend('/map/clear');
+                mapEntries = [];
+                for (let r of rows) {
+                    const parts = r.split(',');
+                    if (parts.length >= 2) {
+                        const k = parts[0].trim(), v = parts[1].trim();
+                        const data = await callCppBackend(`/map/insert?key=${encodeURIComponent(k)}&val=${encodeURIComponent(v)}`);
+                        if (Array.isArray(data)) mapEntries = data;
+                        else { mapEntries.push({ key: k, val: v }); mapEntries.sort((a, b) => a.key.localeCompare(b.key)); }
+                    }
+                }
+                renderMap();
+                isAnimating = false;
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

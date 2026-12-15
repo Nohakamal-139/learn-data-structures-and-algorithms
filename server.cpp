@@ -3,6 +3,7 @@
 #include <string>
 #include <cstdlib>
 #include "ds_engine.h"
+#include "algo_engine.h"
 
 using namespace std;
 
@@ -11,6 +12,11 @@ linkedlist myList;
 stack myStack;
 queue myQueue;
 bst myTree;
+HashTable myHash;
+stl_map myMap;
+stl_unordered_map myUMap;
+stl_set mySet;
+stl_unordered_set myUSet;
 
 // فك تشفير الروابط (مثل المسافات %20)
 string urlDecode(string str) {
@@ -134,6 +140,62 @@ int main() {
         else if (path == "/bst/insert") { myTree.insert_h(atoi(getParam(query, "val").c_str())); jsonResponse = myTree.toJSON(); }
         else if (path == "/bst/delete") { myTree.delete_node(atoi(getParam(query, "val").c_str())); jsonResponse = myTree.toJSON(); }
         else if (path == "/bst/clear") { myTree.clear(); jsonResponse = myTree.toJSON(); }
+
+        // 5. Algorithms Routes
+        else if (path == "/algo/search/seq") {
+            jsonResponse = sequentialSearchJSON(parseIntList(getParam(query, "arr")), atoi(getParam(query, "target").c_str()));
+        }
+        else if (path == "/algo/search/bin") {
+            jsonResponse = binarySearchJSON(parseIntList(getParam(query, "arr")), atoi(getParam(query, "target").c_str()));
+        }
+        else if (path == "/algo/sort/selection") {
+            jsonResponse = selectionSortJSON(parseIntList(getParam(query, "arr")));
+        }
+        else if (path == "/algo/sort/bubble") {
+            jsonResponse = bubbleSortJSON(parseIntList(getParam(query, "arr")));
+        }
+        else if (path == "/algo/hash/state") {
+            jsonResponse = myHash.stateJSON();
+        }
+        else if (path == "/algo/hash/clear") {
+            myHash.clear();
+            jsonResponse = myHash.stateJSON();
+        }
+        else if (path == "/algo/hash/insert") {
+            int val = atoi(getParam(query, "val").c_str());
+            string mode = getParam(query, "mode");
+            jsonResponse = (mode == "linear") ? myHash.insertLinearJSON(val) : myHash.insertChainingJSON(val);
+        }
+        else if (path == "/algo/hash/search") {
+            int val = atoi(getParam(query, "val").c_str());
+            string mode = getParam(query, "mode");
+            jsonResponse = (mode == "linear") ? myHash.searchLinearJSON(val) : myHash.searchChainingJSON(val);
+        }
+        else if (path == "/algo/graph/dijkstra") {
+            jsonResponse = dijkstraJSON();
+        }
+
+        // 6. STL Map & Unordered Map Routes
+        else if (path == "/map/state") jsonResponse = myMap.toJSON();
+        else if (path == "/map/insert") { myMap.insert_kv(getParam(query, "key"), getParam(query, "val")); jsonResponse = myMap.toJSON(); }
+        else if (path == "/map/delete") { myMap.erase_key(getParam(query, "key")); jsonResponse = myMap.toJSON(); }
+        else if (path == "/map/clear") { myMap.clear(); jsonResponse = myMap.toJSON(); }
+
+        else if (path == "/umap/state") jsonResponse = myUMap.toJSON();
+        else if (path == "/umap/insert") { myUMap.insert_kv(getParam(query, "key"), getParam(query, "val")); jsonResponse = myUMap.toJSON(); }
+        else if (path == "/umap/delete") { myUMap.erase_key(getParam(query, "key")); jsonResponse = myUMap.toJSON(); }
+        else if (path == "/umap/clear") { myUMap.clear(); jsonResponse = myUMap.toJSON(); }
+
+        // 7. STL Set & Unordered Set Routes
+        else if (path == "/set/state") jsonResponse = mySet.toJSON();
+        else if (path == "/set/insert") { mySet.insert_val(getParam(query, "val")); jsonResponse = mySet.toJSON(); }
+        else if (path == "/set/delete") { mySet.erase_val(getParam(query, "val")); jsonResponse = mySet.toJSON(); }
+        else if (path == "/set/clear") { mySet.clear(); jsonResponse = mySet.toJSON(); }
+
+        else if (path == "/uset/state") jsonResponse = myUSet.toJSON();
+        else if (path == "/uset/insert") { myUSet.insert_val(getParam(query, "val")); jsonResponse = myUSet.toJSON(); }
+        else if (path == "/uset/delete") { myUSet.erase_val(getParam(query, "val")); jsonResponse = myUSet.toJSON(); }
+        else if (path == "/uset/clear") { myUSet.clear(); jsonResponse = myUSet.toJSON(); }
 
         // إرسال رد HTTP مع صلاحية CORS للمتصفح
         string httpResponse =

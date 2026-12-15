@@ -12,11 +12,13 @@
         .array-stage { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-end; min-height: 180px; width: 100%; padding: 25px 10px 10px; }
         .arr-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; transition: all 0.25s ease; }
         .arr-box {
-            width: 52px; height: 52px; border: 2px solid var(--border); border-radius: 8px;
+            width: 56px; height: 56px; border: 2px solid var(--border); border-radius: 8px;
             background: var(--bg-surface); color: var(--text-primary); display: flex;
             align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace;
             font-weight: 700; font-size: 15px; transition: all 0.25s ease;
         }
+        .arr-stage-lg .arr-box { width: 68px; height: 68px; font-size: 18px; }
+        .arr-stage-sm .arr-box { width: 46px; height: 46px; font-size: 13.5px; }
         .arr-idx { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
         .arr-tag { position: absolute; top: -26px; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
         .tag-l { background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border); }
@@ -30,9 +32,9 @@
         /* Sorting Bars with Explicit Solid Colors + Smooth Transition */
         .sort-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.25s ease; }
         .sort-bar {
-            width: 44px; background-color: var(--accent, #2563eb); border-radius: 6px 6px 2px 2px;
+            width: 48px; background-color: var(--accent, #2563eb); border-radius: 6px 6px 2px 2px;
             display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
-            color: #ffffff; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px;
+            color: #ffffff; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13.5px;
             transition: height 0.28s ease, background-color 0.2s ease, transform 0.2s ease;
         }
         .sort-bar.comparing { background-color: #d97706 !important; transform: translateY(-5px); }
@@ -40,8 +42,8 @@
         .sort-bar.sorted { background-color: #059669 !important; }
 
         /* Hash Table */
-        .hash-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 600px; }
-        .hash-row { display: flex; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; transition: all 0.2s; }
+        .hash-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 640px; }
+        .hash-row { display: flex; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; transition: all 0.2s; }
         .hash-bucket-idx { width: 42px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; color: var(--accent); border-right: 1px solid var(--border-light); padding-right: 10px; }
         .hash-chain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 28px; }
         .hash-node { background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 11px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; }
@@ -49,8 +51,8 @@
         .hash-row.inserted { border-color: #059669; background: #d1fae5; color: #065f46; }
 
         /* Dijkstra Graph & Table */
-        .graph-layout { display: flex; flex-wrap: wrap; gap: 18px; width: 100%; align-items: center; justify-content: center; }
-        #graphSvg { width: 390px; height: 250px; max-width: 100%; }
+        .graph-layout { display: flex; flex-wrap: wrap; gap: 22px; width: 100%; align-items: center; justify-content: center; }
+        #graphSvg { width: 440px; height: 280px; max-width: 100%; }
         .dijkstra-table { border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
         .dijkstra-table th, .dijkstra-table td { padding: 7px 12px; border: 1px solid var(--border-light); text-align: center; }
         .dijkstra-table th { background: var(--bg-subtle); color: var(--text-primary); }
@@ -112,6 +114,7 @@
                         </div>
                     </div>
                     <div class="board-card">
+                        <div class="step-bar-mount"></div>
                         <div class="complexity-banner" id="banner-search">
                             <span id="bannerText-search"></span>
                             <div style="display:flex; align-items:center; gap:8px;">
@@ -119,7 +122,7 @@
                                 <button class="btn btn-outline btn-sm" onclick="closeAlgoBanner('search')">Close</button>
                             </div>
                         </div>
-                        <div class="board-stage"><div class="array-stage" id="searchStage"></div></div>
+                        <div class="board-stage"><div class="stage-hud-mount"></div><div class="array-stage" id="searchStage"></div></div>
                         <div class="board-footer">
                             <span>Binary Search requires sorted data; Sequential Search works on any array.</span>
                             <span class="trace-log" id="searchTrace">Ready</span>
@@ -153,6 +156,7 @@
                         </div>
                     </div>
                     <div class="board-card">
+                        <div class="step-bar-mount"></div>
                         <div class="complexity-banner" id="banner-sort">
                             <span id="bannerText-sort"></span>
                             <div style="display:flex; align-items:center; gap:8px;">
@@ -160,7 +164,7 @@
                                 <button class="btn btn-outline btn-sm" onclick="closeAlgoBanner('sort')">Close</button>
                             </div>
                         </div>
-                        <div class="board-stage"><div class="array-stage" id="sortStage" style="align-items:flex-end; height:240px;"></div></div>
+                        <div class="board-stage"><div class="stage-hud-mount"></div><div class="array-stage" id="sortStage" style="align-items:flex-end; height:240px;"></div></div>
                         <div class="board-footer">
                             <span>Orange: Comparing | Red: Swapping | Green: Sorted</span>
                             <span class="trace-log" id="sortTrace">Ready</span>
@@ -173,7 +177,7 @@
                     <div class="card">
                         <div class="controls-bar">
                             <div class="control-block">
-                                <span class="control-label">Insert Key (h(k) = k mod 7)</span>
+                                <span class="control-label">Key &amp; Actions (h(k) = k mod 7)</span>
                                 <div class="control-group">
                                     <input type="number" id="hashKey" class="input-field" value="15">
                                     <select id="hashMode" class="input-field" style="width:175px;" onchange="resetHashTable()">
@@ -181,6 +185,7 @@
                                         <option value="linear">Closed Hashing (Linear Probe)</option>
                                     </select>
                                     <button class="btn btn-primary" onclick="hashInsert()">Insert Key</button>
+                                    <button class="btn btn-outline" onclick="hashSearch()">Search Key</button>
                                     <button class="btn btn-outline" onclick="hashRandomFill()">Random Keys</button>
                                     <button class="btn btn-outline" onclick="resetHashTable()">Clear</button>
                                 </div>
@@ -199,7 +204,8 @@
                         </div>
                     </div>
                     <div class="board-card">
-                        <div class="board-stage"><div class="hash-grid" id="hashStage"></div></div>
+                        <div class="step-bar-mount"></div>
+                        <div class="board-stage"><div class="stage-hud-mount"></div><div class="hash-grid" id="hashStage"></div></div>
                         <div class="board-footer">
                             <span>Table size m = 7. Collision occurs if two different keys produce the same remainder.</span>
                             <span class="trace-log" id="hashTrace">Ready — Empty Table</span>
@@ -221,7 +227,9 @@
                         </div>
                     </div>
                     <div class="board-card">
+                        <div class="step-bar-mount"></div>
                         <div class="board-stage">
+                            <div class="stage-hud-mount"></div>
                             <div class="graph-layout">
                                 <svg id="graphSvg" viewBox="0 0 420 270"></svg>
                                 <table class="dijkstra-table" id="dijkstraTable">
@@ -281,11 +289,11 @@
             </div>
 
             <div class="guide-card">
-                <h3>3. التجزئة (Hashing & Collisions)</h3>
-                <p>نحسب مكان العنصر مباشرة بمعادلة <b>h(k) = k mod m</b> في زمن <b>O(1)</b>! ولو رقمين طلعوا نفس الإندكس يحصل <b>Collision</b> ونحله بـ:</p>
+                <h3>3. التجزئة (Hashing &amp; Collisions) — ليه البحث فيها سريع؟</h3>
+                <p>بدل ما نبحث عن الرقم في مصفوفة من الأول للآخر في <b>O(n)</b>، بنحسب مكانه مباشرة بمعادلة <b>h(k) = k mod m</b> وننط على الخانة فوراً في <b>O(1)</b>! ولو رقمين طلعوا نفس الإندكس يحصل <b>Collision</b> ونحله بـ:</p>
                 <ul>
-                    <li><b>Open Hashing (Chaining):</b> عمل Linked List في كل خانة.</li>
-                    <li><b>Closed Hashing (Linear Probing):</b> البحث عن أقرب خانة فاضية في الجدول.</li>
+                    <li><b>Open Hashing (Chaining):</b> عمل Linked List في كل خانة — البحث يروح للخانة مباشرة ويفحص سلسلتها الصغيرة بس!</li>
+                    <li><b>Closed Hashing (Linear Probing):</b> البحث يبدأ من <code>k % m</code> ويتحرك خطوة بخطوة لحد ما يلاقي العنصر أو خانة فاضية.</li>
                 </ul>
             </div>
 
@@ -313,6 +321,31 @@
 
         document.querySelectorAll('.algo-section').forEach(s => s.classList.remove('active'));
         document.getElementById(`sec-${activeTab}`).classList.add('active');
+        const defaultBigOs = { search: 'O(log n)', sort: 'O(n²)', hash: 'O(1)', graph: 'O((V+E) log V)' };
+        const activeMount = document.querySelector(`#sec-${activeTab} .step-bar-mount`);
+        if (activeMount) activeMount.innerHTML = buildStepToolbarHTML(activeTab);
+        const activeHud = document.querySelector(`#sec-${activeTab} .stage-hud-mount`);
+        if (activeHud) activeHud.innerHTML = buildStageHudHTML(activeTab, defaultBigOs[activeTab] || 'O(1)');
+
+        const algoPlayer = new StepHistoryPlayer(activeTab, (s) => {
+            if (s.kind === 'search') {
+                renderSearchArray(s.state, s.arr);
+                document.getElementById('searchTrace').innerText = s.trace;
+            } else if (s.kind === 'sort') {
+                renderSortArray(s.comparing, s.swapping, s.sortedStart, s.sortedUpTo, s.arr);
+                document.getElementById('sortTrace').innerText = s.trace;
+            } else if (s.kind === 'hash') {
+                renderHashTable(s.probingIdx, s.insertedIdx, s.table);
+                document.getElementById('hashTrace').innerText = s.trace;
+            } else if (s.kind === 'graph') {
+                renderGraph(s.visited, s.current, s.activeEdge);
+                document.querySelector('#dijkstraTable tbody').innerHTML = s.tbodyHtml;
+                document.getElementById('graphTrace').innerText = s.trace;
+            }
+            document.getElementById('statSteps').innerText = s.ops;
+            document.getElementById('statBigO').innerText = s.bigO;
+            setSidebar(s.notes, s.bigO, s.space || 'O(1)', s.cpp, s.line ?? -1);
+        }, () => { isBusy = false; });
 
         const titles = {
             search: "Searching Algorithms (Sequential & Binary)",
@@ -325,10 +358,14 @@
         /* ================= 1. SEARCHING ================= */
         let searchArr = [1, 5, 7, 8, 13, 19, 20, 23, 29];
 
-        function renderSearchArray(state = {}) {
+        function renderSearchArray(state = {}, arrOverride = null) {
+            const arr = arrOverride || searchArr;
             const stage = document.getElementById('searchStage');
+            stage.classList.remove('arr-stage-lg', 'arr-stage-sm');
+            if (arr.length <= 5) stage.classList.add('arr-stage-lg');
+            else if (arr.length >= 10) stage.classList.add('arr-stage-sm');
             stage.innerHTML = '';
-            searchArr.forEach((val, idx) => {
+            arr.forEach((val, idx) => {
                 const cell = document.createElement('div');
                 cell.className = 'arr-cell';
                 if (state.found === idx) cell.classList.add('cell-sorted');
@@ -348,8 +385,9 @@
         function randomizeSearchArray() {
             if (isBusy) return;
             searchArr = Array.from({ length: 9 }, () => Math.floor(Math.random() * 90) + 1).sort((a, b) => a - b);
-            document.getElementById('searchTarget').value = searchArr[Math.floor(Math.random() * searchArr.length)];
+            document.getElementById('searchTarget').value = searchArr[Math.floor(searchArr.length / 2)];
             renderSearchArray();
+            algoPlayer.reset('New random sorted array generated', 'O(log n)');
             document.getElementById('statSteps').innerText = '0';
             document.getElementById('searchTrace').innerText = 'New random sorted array generated';
         }
@@ -357,77 +395,110 @@
         async function runSequentialSearch() {
             if (isBusy) return; isBusy = true; lastSearchMethod = 'seq';
             const target = parseInt(document.getElementById('searchTarget').value);
-            document.getElementById('statBigO').innerText = "O(n)";
-            setSidebar(`<b>Sequential Search:</b><br>بندور بالترتيب من أول خانة [0] لحد ما نلاقي (${target}) أو المصفوفة تخلص.`, "O(n)", "O(1)",
-`int SequentialSearch(int A[], int n, int K) {
-    for(int i = 0; i < n; i++)
-        if(A[i] == K) return i;
+            const snap = [...searchArr];
+            const cpp = `int sequential(vector<int>& arr, int t) {
+    for (int i = 0; i < (int)arr.size(); i++) {
+        if (arr[i] == t) return i;
+    }
     return -1;
-}`);
-            let steps = 0, found = false;
-            for (let i = 0; i < searchArr.length; i++) {
-                steps++;
-                document.getElementById('statSteps').innerText = steps;
-                renderSearchArray({ active: i });
-                await delay(getSpeedMs(450));
-                if (searchArr[i] === target) {
-                    found = true;
-                    renderSearchArray({ found: i });
-                    document.getElementById('searchTrace').innerText = `> Found ${target} at [${i}] in ${steps} steps`;
-                    break;
+}`;
+            const notes = `<b>Sequential Search:</b><br>بندور بالترتيب من أول خانة [0] لحد ما نلاقي (${target}) أو المصفوفة تخلص.`;
+            const cppRes = await callCppBackend(`/algo/search/seq?arr=${snap.join(',')}&target=${target}`);
+            const steps = [];
+            if (cppRes && Array.isArray(cppRes.steps)) {
+                cppRes.steps.forEach((st, idx) => {
+                    const ops = idx + 1;
+                    if (st.found !== -1) {
+                        steps.push({ kind: 'search', arr: snap, state: { found: st.found }, ops, bigO: 'O(n)', space: 'O(1)', line: 2, cpp, notes, desc: `Found ${target} at index [${st.found}] in ${ops} steps`, trace: `> Found ${target} at [${st.found}] in ${ops} steps` });
+                    } else {
+                        steps.push({ kind: 'search', arr: snap, state: { active: st.active }, ops, bigO: 'O(n)', space: 'O(1)', line: 1, cpp, notes, desc: `Checking A[${st.active}] = ${snap[st.active]} ≠ ${target}`, trace: `> Step ${ops}: checking [${st.active}]` });
+                    }
+                });
+                if (cppRes.found === -1) {
+                    steps.push({ kind: 'search', arr: snap, state: {}, ops: snap.length, bigO: 'O(n)', space: 'O(1)', line: 4, cpp, notes, desc: `${target} not found after checking all ${snap.length} items`, trace: `> ${target} not found (${snap.length} steps)` });
+                }
+            } else {
+                let found = false;
+                for (let i = 0; i < snap.length; i++) {
+                    const ops = i + 1;
+                    if (snap[i] === target) {
+                        found = true;
+                        steps.push({ kind: 'search', arr: snap, state: { found: i }, ops, bigO: 'O(n)', space: 'O(1)', line: 2, cpp, notes, desc: `Found ${target} at index [${i}] in ${ops} steps`, trace: `> Found ${target} at [${i}] in ${ops} steps` });
+                        break;
+                    }
+                    steps.push({ kind: 'search', arr: snap, state: { active: i }, ops, bigO: 'O(n)', space: 'O(1)', line: 1, cpp, notes, desc: `Checking A[${i}] = ${snap[i]} ≠ ${target}`, trace: `> Step ${ops}: checking [${i}]` });
+                }
+                if (!found) {
+                    steps.push({ kind: 'search', arr: snap, state: {}, ops: snap.length, bigO: 'O(n)', space: 'O(1)', line: 4, cpp, notes, desc: `${target} not found after checking all ${snap.length} items`, trace: `> ${target} not found (${snap.length} steps)` });
                 }
             }
-            if (!found) document.getElementById('searchTrace').innerText = `> ${target} not found (${steps} steps)`;
-            isBusy = false;
+            algoPlayer.play(steps, () => getSpeedMs(450));
         }
 
         async function runBinarySearch() {
             if (isBusy) return; isBusy = true; lastSearchMethod = 'binary';
             const target = parseInt(document.getElementById('searchTarget').value);
-            document.getElementById('statBigO').innerText = "O(log n)";
-            setSidebar(`<b>Binary Search:</b><br>بنقسم المصفوفة بالنص كل مرة! لو الرقم أصغر من الـ <b>Mid</b> بنرمي اليمين، ولو أكبر بنرمي الشمال.`, "O(log n)", "O(1)",
-`int binarySearch(int arr[], int L, int R, int x) {
-    while (L <= R) {
-        int mid = (L + R) / 2;
-        if (arr[mid] == x) return mid;
-        if (x < arr[mid]) R = mid - 1;
-        else L = mid + 1;
-    }
-    return -1;
-}`);
-            let l = 0, r = searchArr.length - 1, steps = 0, found = false;
-            while (l <= r) {
-                steps++;
-                let mid = Math.floor((l + r) / 2);
-                document.getElementById('statSteps').innerText = steps;
-                renderSearchArray({ l, r, mid, active: mid, dimmed: true });
-                await delay(getSpeedMs(750));
-
-                if (searchArr[mid] === target) {
-                    found = true;
-                    renderSearchArray({ l, r, mid, found: mid, dimmed: true });
-                    document.getElementById('searchTrace').innerText = `> Found ${target} at [${mid}] in ONLY ${steps} steps!`;
-                    break;
-                } else if (target < searchArr[mid]) r = mid - 1;
-                else l = mid + 1;
+            const snap = [...searchArr];
+            const cpp = `int binary(vector<int>& arr, int l, int r, int t) {
+    if (l > r) return -1;
+    int m = (l + r) / 2;
+    if (arr[m] == t) return m;
+    if (t < arr[m]) return binary(arr, l, m - 1, t);
+    else return binary(arr, m + 1, r, t);
+}`;
+            const notes = `<b>Binary Search:</b><br>بنقسم المصفوفة بالنص كل مرة! لو الرقم أصغر من الـ <b>Mid</b> بنرمي اليمين، ولو أكبر بنرمي الشمال.`;
+            const cppRes = await callCppBackend(`/algo/search/bin?arr=${snap.join(',')}&target=${target}`);
+            const steps = [];
+            if (cppRes && Array.isArray(cppRes.steps)) {
+                cppRes.steps.forEach((st, idx) => {
+                    const ops = idx + 1;
+                    if (st.found !== -1) {
+                        steps.push({ kind: 'search', arr: snap, state: { l: st.l, r: st.r, mid: st.mid, found: st.found, dimmed: true }, ops, bigO: 'O(log n)', space: 'O(1)', line: 3, cpp, notes, desc: `Found ${target} at mid=[${st.mid}] in ONLY ${ops} steps!`, trace: `> Found ${target} at [${st.mid}] in ONLY ${ops} steps!` });
+                    } else {
+                        const goLeft = target < snap[st.mid];
+                        steps.push({ kind: 'search', arr: snap, state: { l: st.l, r: st.r, mid: st.mid, active: st.mid, dimmed: true }, ops, bigO: 'O(log n)', space: 'O(1)', line: goLeft ? 4 : 5, cpp, notes, desc: `mid=[${st.mid}] (${snap[st.mid]}): ${target} ${goLeft ? '<' : '>'} ${snap[st.mid]} → discard half`, trace: `> Step ${ops}: L=${st.l}, Mid=${st.mid}, R=${st.r}` });
+                    }
+                });
+                if (cppRes.found === -1) {
+                    steps.push({ kind: 'search', arr: snap, state: {}, ops: cppRes.steps.length, bigO: 'O(log n)', space: 'O(1)', line: 1, cpp, notes, desc: `${target} not found (${cppRes.steps.length} steps)`, trace: `> ${target} not found (${cppRes.steps.length} steps)` });
+                }
+            } else {
+                let l = 0, r = snap.length - 1, ops = 0, found = false;
+                while (l <= r) {
+                    ops++;
+                    const mid = Math.floor((l + r) / 2);
+                    if (snap[mid] === target) {
+                        found = true;
+                        steps.push({ kind: 'search', arr: snap, state: { l, r, mid, found: mid, dimmed: true }, ops, bigO: 'O(log n)', space: 'O(1)', line: 3, cpp, notes, desc: `Found ${target} at mid=[${mid}] in ONLY ${ops} steps!`, trace: `> Found ${target} at [${mid}] in ONLY ${ops} steps!` });
+                        break;
+                    }
+                    const goLeft = target < snap[mid];
+                    steps.push({ kind: 'search', arr: snap, state: { l, r, mid, active: mid, dimmed: true }, ops, bigO: 'O(log n)', space: 'O(1)', line: goLeft ? 4 : 5, cpp, notes, desc: `mid=[${mid}] (${snap[mid]}): ${target} ${goLeft ? '<' : '>'} ${snap[mid]} → discard half`, trace: `> Step ${ops}: L=${l}, Mid=${mid}, R=${r}` });
+                    if (goLeft) r = mid - 1; else l = mid + 1;
+                }
+                if (!found) {
+                    steps.push({ kind: 'search', arr: snap, state: {}, ops, bigO: 'O(log n)', space: 'O(1)', line: 1, cpp, notes, desc: `${target} not found (${ops} steps)`, trace: `> ${target} not found (${ops} steps)` });
+                }
             }
-            if (!found) document.getElementById('searchTrace').innerText = `> ${target} not found (${steps} steps)`;
-            isBusy = false;
+            algoPlayer.play(steps, () => getSpeedMs(700));
         }
 
         /* ================= 2. SORTING (Smooth & Visible!) ================= */
         let sortArr = [23, 78, 45, 8, 32, 56];
 
-        function renderSortArray(comparing = [], swapping = [], sortedStart = -1, sortedUpTo = -1) {
+        function renderSortArray(comparing = [], swapping = [], sortedStart = -1, sortedUpTo = -1, arrOverride = null) {
+            const arr = arrOverride || sortArr;
             const stage = document.getElementById('sortStage');
             stage.innerHTML = '';
-            const maxVal = Math.max(...sortArr, 1);
+            const maxVal = Math.max(...arr, 1);
+            const barWidth = arr.length <= 5 ? 64 : arr.length <= 9 ? 48 : 36;
 
-            sortArr.forEach((val, idx) => {
+            arr.forEach((val, idx) => {
                 const wrap = document.createElement('div');
                 wrap.className = 'sort-bar-wrap';
                 const bar = document.createElement('div');
                 bar.className = 'sort-bar';
+                bar.style.width = `${barWidth}px`;
                 bar.style.height = `${Math.max(38, (val / maxVal) * 170)}px`;
                 bar.innerText = val;
 
@@ -449,95 +520,105 @@
             if (isBusy) return;
             sortArr = Array.from({ length: 8 }, () => Math.floor(Math.random() * 85) + 10);
             renderSortArray();
+            algoPlayer.reset('New random array ready', 'O(n²)');
             document.getElementById('statSteps').innerText = '0';
             document.getElementById('sortTrace').innerText = 'New random array ready';
         }
 
         async function runSelectionSort() {
             if (isBusy) return; isBusy = true;
-            document.getElementById('statBigO').innerText = "O(n²)";
-            setSidebar(`<b>Selection Sort:</b><br>بندور على <b>أصغر عنصر</b> في الجزء الغير مرتب، ونبدله مع أول مكان على الشمال لحد ما كلهم يترتبوا.`, "O(n²)", "In-place (Unstable)",
-`void selectionSort(int a[], int n) {
-    for (int i = 0; i < n-1; i++) {
-        int min = i;
-        for (int j = i+1; j < n; j++)
-            if (a[j] < a[min]) min = j;
-        if (min != i) swap(a[i], a[min]);
+            const cpp = `void selection(vector<int>& arr) {
+    int n = arr.size();
+    for (int i = 0; i < n - 1; i++) {
+        int m = i;
+        for (int a = i + 1; a < n; a++) {
+            if (arr[a] < arr[m]) m = a;
+        }
+        if (m != i) swap(arr[i], arr[m]);
     }
-}`);
-            let steps = 0;
-            for (let i = 0; i < sortArr.length - 1; i++) {
-                let minIdx = i;
-                for (let j = i + 1; j < sortArr.length; j++) {
-                    steps++;
-                    document.getElementById('statSteps').innerText = steps;
-                    document.getElementById('sortTrace').innerText = `> Comparing min (${sortArr[minIdx]}) with ${sortArr[j]}`;
-                    renderSortArray([minIdx, j], [], -1, i - 1);
-                    await delay(getSpeedMs(360));
-                    if (sortArr[j] < sortArr[minIdx]) minIdx = j;
+}`;
+            const notes = `<b>Selection Sort:</b><br>بندور على <b>أصغر عنصر</b> في الجزء الغير مرتب، ونبدله مع أول مكان على الشمال لحد ما كلهم يترتبوا.`;
+            const cppRes = await callCppBackend(`/algo/sort/selection?arr=${sortArr.join(',')}`);
+            const steps = [];
+            let ops = 0;
+            if (cppRes && Array.isArray(cppRes.steps)) {
+                cppRes.steps.forEach((st) => {
+                    if (st.comparing && st.comparing.length) ops++;
+                    steps.push({ kind: 'sort', arr: st.arr, comparing: st.comparing || [], swapping: st.swapping || [], sortedStart: -1, sortedUpTo: st.sortedUpTo ?? -1, ops, bigO: 'O(n²)', space: 'In-place (Unstable)', line: (st.swapping && st.swapping.length) ? 7 : 5, cpp, notes, desc: (st.swapping && st.swapping.length) ? `Swapping ${st.arr[st.swapping[0]]} ↔ ${st.arr[st.swapping[1]]}` : (st.comparing && st.comparing.length) ? `Comparing ${st.arr[st.comparing[0]]} & ${st.arr[st.comparing[1]]}` : `Sorted up to [${st.sortedUpTo}]`, trace: `> Selection Sort (${ops} comparisons)` });
+                });
+                if (Array.isArray(cppRes.sorted)) sortArr = cppRes.sorted;
+            } else {
+                for (let i = 0; i < sortArr.length - 1; i++) {
+                    let minIdx = i;
+                    for (let j = i + 1; j < sortArr.length; j++) {
+                        ops++;
+                        steps.push({ kind: 'sort', arr: [...sortArr], comparing: [minIdx, j], swapping: [], sortedStart: -1, sortedUpTo: i - 1, ops, bigO: 'O(n²)', space: 'In-place (Unstable)', line: 5, cpp, notes, desc: `Comparing min=${sortArr[minIdx]} with ${sortArr[j]}`, trace: `> Comparing min (${sortArr[minIdx]}) with ${sortArr[j]}` });
+                        if (sortArr[j] < sortArr[minIdx]) minIdx = j;
+                    }
+                    if (minIdx !== i) {
+                        steps.push({ kind: 'sort', arr: [...sortArr], comparing: [], swapping: [i, minIdx], sortedStart: -1, sortedUpTo: i - 1, ops, bigO: 'O(n²)', space: 'In-place (Unstable)', line: 7, cpp, notes, desc: `Swapping ${sortArr[i]} ↔ ${sortArr[minIdx]}`, trace: `> Swapping ${sortArr[i]} ↔ ${sortArr[minIdx]}` });
+                        [sortArr[i], sortArr[minIdx]] = [sortArr[minIdx], sortArr[i]];
+                    }
+                    steps.push({ kind: 'sort', arr: [...sortArr], comparing: [], swapping: [], sortedStart: -1, sortedUpTo: i, ops, bigO: 'O(n²)', space: 'In-place (Unstable)', line: 2, cpp, notes, desc: `Locked sorted prefix up to [${i}]`, trace: `> Sorted index [${i}]` });
                 }
-                if (minIdx !== i) {
-                    document.getElementById('sortTrace').innerText = `> Swapping ${sortArr[i]} ↔ ${sortArr[minIdx]}`;
-                    renderSortArray([], [i, minIdx], -1, i - 1);
-                    await delay(getSpeedMs(480));
-                    [sortArr[i], sortArr[minIdx]] = [sortArr[minIdx], sortArr[i]];
-                }
-                renderSortArray([], [], -1, i);
-                await delay(getSpeedMs(200));
+                steps.push({ kind: 'sort', arr: [...sortArr], comparing: [], swapping: [], sortedStart: -1, sortedUpTo: sortArr.length - 1, ops, bigO: 'O(n²)', space: 'In-place (Unstable)', line: 0, cpp, notes, desc: `Selection Sort complete in ${ops} comparisons!`, trace: `> Selection Sort Complete (${ops} comparisons)` });
             }
-            renderSortArray([], [], -1, sortArr.length - 1);
-            document.getElementById('sortTrace').innerText = `> Selection Sort Complete (${steps} comparisons)`;
-            isBusy = false;
+            algoPlayer.play(steps, () => getSpeedMs(340));
         }
 
         async function runBubbleSort() {
             if (isBusy) return; isBusy = true;
-            document.getElementById('statBigO').innerText = "O(n²)";
-            setSidebar(`<b>Bubble Sort:</b><br>بنقارن كل عنصرين جنب بعض ونبدلهم لو الشمال أكبر! الأرقام الكبيرة بتطفو لليمين في الآخر.`, "O(n²)", "In-place (Stable)",
-`void bubbleSort(int arr[], int n) {
+            const cpp = `void bubble(vector<int>& arr) {
+    int n = arr.size();
     for (int i = 0; i < n - 1; i++) {
-        bool swapped = false;
+        bool s = false;
         for (int j = 0; j < n - i - 1; j++) {
             if (arr[j] > arr[j + 1]) {
                 swap(arr[j], arr[j + 1]);
-                swapped = true;
+                s = true;
             }
         }
-        if (!swapped) break;
+        if (!s) break;
     }
-}`);
-            let steps = 0, n = sortArr.length;
-            for (let i = 0; i < n - 1; i++) {
-                let swapped = false;
-                for (let j = 0; j < n - i - 1; j++) {
-                    steps++;
-                    document.getElementById('statSteps').innerText = steps;
-                    document.getElementById('sortTrace').innerText = `> Comparing ${sortArr[j]} & ${sortArr[j + 1]}`;
-                    renderSortArray([j, j + 1], [], n - i, -1);
-                    await delay(getSpeedMs(320));
-                    if (sortArr[j] > sortArr[j + 1]) {
-                        document.getElementById('sortTrace').innerText = `> Swapping ${sortArr[j]} ↔ ${sortArr[j + 1]}`;
-                        renderSortArray([], [j, j + 1], n - i, -1);
-                        await delay(getSpeedMs(420));
-                        [sortArr[j], sortArr[j + 1]] = [sortArr[j + 1], sortArr[j]];
-                        swapped = true;
+}`;
+            const notes = `<b>Bubble Sort:</b><br>بنقارن كل عنصرين جنب بعض ونبدلهم لو الشمال أكبر! الأرقام الكبيرة بتطفو لليمين في الآخر.`;
+            const cppRes = await callCppBackend(`/algo/sort/bubble?arr=${sortArr.join(',')}`);
+            const steps = [];
+            let ops = 0, n = sortArr.length;
+            if (cppRes && Array.isArray(cppRes.steps)) {
+                cppRes.steps.forEach((st) => {
+                    if (st.comparing && st.comparing.length) ops++;
+                    steps.push({ kind: 'sort', arr: st.arr, comparing: st.comparing || [], swapping: st.swapping || [], sortedStart: st.sortedStart ?? -1, sortedUpTo: -1, ops, bigO: 'O(n²)', space: 'In-place (Stable)', line: (st.swapping && st.swapping.length) ? 6 : 5, cpp, notes, desc: (st.swapping && st.swapping.length) ? `Swapping ${st.arr[st.swapping[0]]} ↔ ${st.arr[st.swapping[1]]}` : (st.comparing && st.comparing.length) ? `Comparing ${st.arr[st.comparing[0]]} & ${st.arr[st.comparing[1]]}` : `Bubble Sort Complete (${ops} comparisons)`, trace: `> Bubble Sort (${ops} comparisons)` });
+                });
+                if (Array.isArray(cppRes.sorted)) sortArr = cppRes.sorted;
+            } else {
+                for (let i = 0; i < n - 1; i++) {
+                    let swapped = false;
+                    for (let j = 0; j < n - i - 1; j++) {
+                        ops++;
+                        steps.push({ kind: 'sort', arr: [...sortArr], comparing: [j, j + 1], swapping: [], sortedStart: n - i, sortedUpTo: -1, ops, bigO: 'O(n²)', space: 'In-place (Stable)', line: 5, cpp, notes, desc: `Comparing ${sortArr[j]} & ${sortArr[j + 1]}`, trace: `> Comparing ${sortArr[j]} & ${sortArr[j + 1]}` });
+                        if (sortArr[j] > sortArr[j + 1]) {
+                            steps.push({ kind: 'sort', arr: [...sortArr], comparing: [], swapping: [j, j + 1], sortedStart: n - i, sortedUpTo: -1, ops, bigO: 'O(n²)', space: 'In-place (Stable)', line: 6, cpp, notes, desc: `Swapping ${sortArr[j]} ↔ ${sortArr[j + 1]}`, trace: `> Swapping ${sortArr[j]} ↔ ${sortArr[j + 1]}` });
+                            [sortArr[j], sortArr[j + 1]] = [sortArr[j + 1], sortArr[j]];
+                            swapped = true;
+                        }
                     }
+                    if (!swapped) break;
                 }
-                if (!swapped) break;
+                steps.push({ kind: 'sort', arr: [...sortArr], comparing: [], swapping: [], sortedStart: 0, sortedUpTo: -1, ops, bigO: 'O(n²)', space: 'In-place (Stable)', line: 0, cpp, notes, desc: `Bubble Sort complete in ${ops} comparisons!`, trace: `> Bubble Sort Complete (${ops} comparisons)` });
             }
-            renderSortArray([], [], 0, -1);
-            document.getElementById('sortTrace').innerText = `> Bubble Sort Complete (${steps} comparisons)`;
-            isBusy = false;
+            algoPlayer.play(steps, () => getSpeedMs(300));
         }
 
         /* ================= 3. HASHING ================= */
         const HASH_SIZE = 7;
         let hashTable = Array.from({ length: HASH_SIZE }, () => []);
 
-        function renderHashTable(probingIdx = -1, insertedIdx = -1) {
+        function renderHashTable(probingIdx = -1, insertedIdx = -1, tableOverride = null) {
+            const tbl = tableOverride || hashTable;
             const stage = document.getElementById('hashStage');
             stage.innerHTML = '';
-            hashTable.forEach((bucket, idx) => {
+            tbl.forEach((bucket, idx) => {
                 const row = document.createElement('div');
                 row.className = 'hash-row';
                 if (idx === probingIdx) row.classList.add('probing');
@@ -552,10 +633,12 @@
             });
         }
 
-        function resetHashTable() {
+        async function resetHashTable() {
             if (isBusy) return;
+            await callCppBackend('/algo/hash/clear');
             hashTable = Array.from({ length: HASH_SIZE }, () => []);
             renderHashTable();
+            algoPlayer.reset('Hash Table cleared', 'O(1)');
             document.getElementById('statSteps').innerText = '0';
         }
 
@@ -566,39 +649,161 @@
 
             const mode = document.getElementById('hashMode').value;
             const startIdx = ((val % HASH_SIZE) + HASH_SIZE) % HASH_SIZE;
-            if (customVal === null) isBusy = true;
+            const cloneTbl = t => t.map(b => [...b]);
 
+            if (customVal !== null) {
+                if (mode === 'chaining') {
+                    hashTable[startIdx].push(val);
+                    renderHashTable(-1, startIdx);
+                } else {
+                    let idx = startIdx, probes = 0;
+                    while (probes < HASH_SIZE) {
+                        probes++;
+                        renderHashTable(idx, -1);
+                        await delay(getSpeedMs(300));
+                        if (hashTable[idx].length === 0) {
+                            hashTable[idx].push(val);
+                            renderHashTable(-1, idx);
+                            break;
+                        }
+                        idx = (idx + 1) % HASH_SIZE;
+                    }
+                }
+                return;
+            }
+
+            isBusy = true;
             if (mode === 'chaining') {
-                document.getElementById('statSteps').innerText = '1';
                 hashTable[startIdx].push(val);
-                renderHashTable(-1, startIdx);
-                document.getElementById('hashTrace').innerText = `> h(${val}) = ${val} % 7 = ${startIdx} (Chained)`;
-                setSidebar(`<b>Open Hashing (Chaining):</b><br>حسبنا <b>${val} % 7 = ${startIdx}</b>. حطيناه في نفس الخانة ولو فيها عنصر قبله اتعلقوا ورا بعض كـ Linked List!`, "O(1) avg", "O(n) worst",
-`int h(int k) { return k % 7; }
-// Insert at list[h(k)]`);
+                const cpp = `int h(int k) { return k % 7; }
+// Insert at list[h(k)]`;
+                algoPlayer.play([
+                    { kind: 'hash', table: cloneTbl(hashTable), probingIdx: -1, insertedIdx: startIdx, ops: 1, bigO: 'O(1)', space: 'O(n) worst', line: 0, cpp, notes: `<b>Open Hashing (Chaining):</b><br>حسبنا <b>${val} % 7 = ${startIdx}</b>. حطيناه في نفس الخانة ولو فيها عنصر قبله اتعلقوا ورا بعض كـ Linked List!`, desc: `h(${val}) = ${startIdx} — placed in 1 step`, trace: `> h(${val}) = ${val} % 7 = ${startIdx} (Chained)` }
+                ], 420);
             } else {
+                const cpp = `int idx = k % 7;
+while(table[idx] != EMPTY)
+    idx = (idx + 1) % 7;`;
+                const notes = `<b>Closed Hashing (Linear Probing):</b><br>المعادلة طلعت <b>${startIdx}</b>. لو لقينا الخانة مشغولة بننزل ندور على أول خانة فاضية تحتها!`;
                 let idx = startIdx, probes = 0, placed = false;
+                const steps = [];
                 while (probes < HASH_SIZE) {
                     probes++;
-                    document.getElementById('statSteps').innerText = probes;
-                    renderHashTable(idx, -1);
-                    await delay(getSpeedMs(420));
                     if (hashTable[idx].length === 0) {
                         hashTable[idx].push(val);
-                        renderHashTable(-1, idx);
                         placed = true;
-                        document.getElementById('hashTrace').innerText = `> h(${val})=${startIdx} → Placed at [${idx}] (${probes} probes)`;
+                        steps.push({ kind: 'hash', table: cloneTbl(hashTable), probingIdx: -1, insertedIdx: idx, ops: probes, bigO: 'O(1)', space: 'O(n) worst', line: 0, cpp, notes, desc: `Placed ${val} at [${idx}] (${probes} probes)`, trace: `> h(${val})=${startIdx} → Placed at [${idx}] (${probes} probes)` });
                         break;
                     }
+                    steps.push({ kind: 'hash', table: cloneTbl(hashTable), probingIdx: idx, insertedIdx: -1, ops: probes, bigO: 'O(1)', space: 'O(n) worst', line: 2, cpp, notes, desc: `Bucket [${idx}] busy — probing next slot`, trace: `> Collision at [${idx}] (probe ${probes})` });
                     idx = (idx + 1) % HASH_SIZE;
                 }
-                if (!placed) alert("Hash Table is Full!");
-                setSidebar(`<b>Closed Hashing (Linear Probing):</b><br>المعادلة طلعت <b>${startIdx}</b>. لو لقينا الخانة مشغولة بننزل ندور على أول خانة فاضية تحتها!`, "O(1) avg", "O(n) worst",
-`int idx = k % 7;
-while(table[idx] != EMPTY)
-    idx = (idx + 1) % 7;`);
+                if (!placed) { alert("Hash Table is Full!"); isBusy = false; return; }
+                algoPlayer.play(steps, () => getSpeedMs(420));
             }
-            if (customVal === null) isBusy = false;
+        }
+
+        async function hashSearch() {
+            if (isBusy) return;
+            const val = parseInt(document.getElementById('hashKey').value);
+            if (isNaN(val)) return;
+
+            isBusy = true;
+            const mode = document.getElementById('hashMode').value;
+            const startIdx = ((val % HASH_SIZE) + HASH_SIZE) % HASH_SIZE;
+            const snap = hashTable.map(b => [...b]);
+
+            if (mode === 'chaining') {
+                const cpp = `bool search(int k) {
+    int idx = k % 7; // O(1) direct jump!
+    for (int x : table[idx])
+        if (x == k) return true;
+    return false;
+}`;
+                const bucket = snap[startIdx];
+                const foundPos = bucket.indexOf(val);
+                const steps = [
+                    {
+                        kind: 'hash', table: snap, probingIdx: startIdx, insertedIdx: -1,
+                        ops: 1, bigO: 'O(1) avg', space: 'Direct Bucket Jump', line: 1, cpp,
+                        notes: `<b>ليه البحث في الهاش سريع؟</b><br>بدل ما نعدي على الـ 7 خانات كلها، حسبنا <code>${val} % 7 = ${startIdx}</code> ونطّينا على خانة [${startIdx}] مباشرة في خطوة واحدة!`,
+                        desc: `Computed h(${val}) = ${startIdx} — jumped straight to [${startIdx}]`,
+                        trace: `> h(${val}) = ${startIdx} (jumped directly!)`
+                    }
+                ];
+                if (foundPos !== -1) {
+                    steps.push({
+                        kind: 'hash', table: snap, probingIdx: -1, insertedIdx: startIdx,
+                        ops: foundPos + 1, bigO: 'O(1) avg', space: 'Direct Bucket Jump', line: 3, cpp,
+                        notes: `<b>تم العثور على (${val}) في [${startIdx}]!</b><br>فحصنا بس عناصر السلسلة الصغيرة جوه الخانة [${startIdx}] ولقيناه في <b>${foundPos + 1}</b> خطوة بدل البحث في الجدول كله!`,
+                        desc: `Found ${val} in bucket [${startIdx}] after ${foundPos + 1} check(s)!`,
+                        trace: `> Found ${val} at [${startIdx}] (${foundPos + 1} steps)`
+                    });
+                } else {
+                    steps.push({
+                        kind: 'hash', table: snap, probingIdx: -1, insertedIdx: -1,
+                        ops: Math.max(1, bucket.length), bigO: 'O(1) avg', space: 'Direct Bucket Jump', line: 4, cpp,
+                        notes: `<b>غير موجود:</b><br>خانة [${startIdx}] ${bucket.length === 0 ? 'فاضية أصلاً' : 'مفيهاش ' + val} — فنعرف فوراً إنه مش موجود من غير ما نبص على باقي الخانات!`,
+                        desc: `${val} not found in bucket [${startIdx}] — stopped immediately!`,
+                        trace: `> ${val} not found at [${startIdx}]`
+                    });
+                }
+                algoPlayer.play(steps, () => getSpeedMs(580));
+            } else {
+                const cpp = `bool searchLinear(int k) {
+    int idx = k % 7;
+    while (table[idx] != EMPTY) {
+        if (table[idx] == k) return true;
+        idx = (idx + 1) % 7;
+    }
+    return false;
+}`;
+                let idx = startIdx, probes = 0, found = false;
+                const steps = [];
+                while (probes < HASH_SIZE) {
+                    probes++;
+                    const cell = snap[idx];
+                    if (cell.length === 0) {
+                        steps.push({
+                            kind: 'hash', table: snap, probingIdx: idx, insertedIdx: -1,
+                            ops: probes, bigO: 'O(1) avg', space: 'Linear Probing', line: 6, cpp,
+                            notes: `<b>غير موجود:</b><br>وصلنا لخانة فاضية [${idx}] بعد ${probes} خطوات، فبنوقف بحث فوراً لأن لو الرقم كان موجود كان اتحط قبلها!`,
+                            desc: `Hit empty slot [${idx}] — ${val} not in table (${probes} checks)`,
+                            trace: `> Empty at [${idx}] — not found`
+                        });
+                        break;
+                    }
+                    if (cell[0] === val) {
+                        found = true;
+                        steps.push({
+                            kind: 'hash', table: snap, probingIdx: -1, insertedIdx: idx,
+                            ops: probes, bigO: 'O(1) avg', space: 'Linear Probing', line: 3, cpp,
+                            notes: `<b>لقينا (${val}) عند [${idx}]!</b><br>بدأنا من <code>${val} % 7 = ${startIdx}</code> ولقيناه في <b>${probes}</b> خطوة فقط!`,
+                            desc: `Found ${val} at [${idx}] in ${probes} probe(s)!`,
+                            trace: `> Found ${val} at [${idx}] (${probes} probes)`
+                        });
+                        break;
+                    }
+                    steps.push({
+                        kind: 'hash', table: snap, probingIdx: idx, insertedIdx: -1,
+                        ops: probes, bigO: 'O(1) avg', space: 'Linear Probing', line: 4, cpp,
+                        notes: `الخانة [${idx}] فيها ${cell[0]} ≠ ${val}، فننزل للخانة اللي تحتها مباشرة.`,
+                        desc: `Slot [${idx}] holds ${cell[0]} ≠ ${val} — probing next`,
+                        trace: `> Probe [${idx}] ≠ ${val}`
+                    });
+                    idx = (idx + 1) % HASH_SIZE;
+                }
+                if (!found && probes === HASH_SIZE && snap[idx]?.length > 0) {
+                    steps.push({
+                        kind: 'hash', table: snap, probingIdx: -1, insertedIdx: -1,
+                        ops: probes, bigO: 'O(n) worst', space: 'Table Full', line: 6, cpp,
+                        notes: `لفينا على كل الخانات ومالقيناش (${val}).`,
+                        desc: `${val} not found after scanning table`,
+                        trace: `> ${val} not found`
+                    });
+                }
+                algoPlayer.play(steps, () => getSpeedMs(520));
+            }
         }
 
         async function hashRandomFill() {
@@ -656,16 +861,17 @@ while(table[idx] != EMPTY)
                 const p = gNodes[k];
                 const isV = visited.includes(k), isC = (current === k);
                 const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", "18");
+                c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", "20");
                 c.setAttribute("fill", isC ? "#2563eb" : isV ? "#dcfce7" : "var(--bg-surface)");
                 c.setAttribute("stroke", isC ? "#1d4ed8" : isV ? "#059669" : "var(--border)");
-                c.setAttribute("stroke-width", "2.5");
+                c.setAttribute("stroke-width", "2.4");
                 svg.appendChild(c);
 
                 const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-                t.setAttribute("x", p.x); t.setAttribute("y", p.y + 4); t.setAttribute("text-anchor", "middle");
+                t.setAttribute("x", p.x); t.setAttribute("y", p.y); t.setAttribute("dominant-baseline", "central"); t.setAttribute("text-anchor", "middle");
                 t.setAttribute("fill", isC ? "#ffffff" : isV ? "#047857" : "var(--text-primary)");
-                t.setAttribute("font-weight", "700"); t.setAttribute("font-family", "'JetBrains Mono'"); t.textContent = k;
+                t.setAttribute("font-size", "14px");
+                t.setAttribute("font-weight", "700"); t.setAttribute("font-family", "'JetBrains Mono', monospace"); t.textContent = k;
                 svg.appendChild(t);
             });
         }
@@ -673,69 +879,62 @@ while(table[idx] != EMPTY)
         function resetDijkstra() {
             if (isBusy) return; renderGraph();
             document.querySelector('#dijkstraTable tbody').innerHTML = `<tr><td>Init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>`;
+            algoPlayer.reset('Graph reset — ready to run Dijkstra', 'O((V+E) log V)');
             document.getElementById('statSteps').innerText = '0';
         }
 
         async function runDijkstra() {
             if (isBusy) return; isBusy = true;
-            document.getElementById('statBigO').innerText = "O((V+E) log V)";
-            setSidebar(`<b>خوارزمية Dijkstra (أقصر مسار):</b><br>بنبدأ من <b>A</b> بمسافة 0، وكل خطوة بنختار أقرب مدينة لسه مزارتش (Extract-Min) ونحدث المسافات للجيران لو الطريق عبرها أقصر!`, "O((V+E) log V)", "Greedy Shortest Path",
-`// Extract vertex u with min dist[u]
+            const cpp = `// Extract vertex u with min dist[u]
 for (each neighbor v of u) {
     if (dist[u] + w(u,v) < dist[v])
         dist[v] = dist[u] + w(u,v);
-}`);
+}`;
+            const notes = `<b>خوارزمية Dijkstra (أقصر مسار):</b><br>بنبدأ من <b>A</b> بمسافة 0، وكل خطوة بنختار أقرب مدينة لسه مزارتش (Extract-Min) ونحدث المسافات للجيران لو الطريق عبرها أقصر!`;
             const dist = { A: 0, B: Infinity, C: Infinity, D: Infinity, E: Infinity };
             const parent = { A: '', B: '', C: '', D: '', E: '' };
             const unvisited = new Set(['A', 'B', 'C', 'D', 'E']);
             const visited = [];
-            const tbody = document.querySelector('#dijkstraTable tbody');
-            tbody.innerHTML = '';
+            let tbodyHtml = '';
+            const steps = [];
+            let ops = 0;
 
-            let step = 0;
             while (unvisited.size > 0) {
                 let u = null;
                 unvisited.forEach(node => { if (u === null || dist[node] < dist[u]) u = node; });
-                unvisited.delete(u); visited.push(u); step++;
-                document.getElementById('statSteps').innerText = step;
+                unvisited.delete(u); visited.push(u); ops++;
+                steps.push({ kind: 'graph', visited: [...visited], current: u, activeEdge: null, tbodyHtml: tbodyHtml || `<tr><td>Init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>`, ops, bigO: 'O((V+E) log V)', space: 'Greedy Shortest Path', line: 0, cpp, notes, desc: `Extract-Min: visiting ${u} (dist=${dist[u]})`, trace: `> Extract-Min vertex ${u}` });
 
-                renderGraph(visited, u); await delay(getSpeedMs(650));
                 for (let e of gEdges.filter(x => x.u === u)) {
                     if (unvisited.has(e.v) && dist[u] + e.w < dist[e.v]) {
                         dist[e.v] = dist[u] + e.w; parent[e.v] = u;
-                        renderGraph(visited, u, e); await delay(getSpeedMs(450));
+                        steps.push({ kind: 'graph', visited: [...visited], current: u, activeEdge: e, tbodyHtml: tbodyHtml || `<tr><td>Init</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>`, ops, bigO: 'O((V+E) log V)', space: 'Greedy Shortest Path', line: 3, cpp, notes, desc: `Relaxed edge ${e.u}→${e.v}: new dist[${e.v}] = ${dist[e.v]}`, trace: `> Relax ${e.u}→${e.v} = ${dist[e.v]}` });
                     }
                 }
-                const row = document.createElement('tr');
-                row.innerHTML = `<td>${u}</td>` + ['A', 'B', 'C', 'D', 'E'].map(k => (visited.includes(k) && k !== u) ? `<td>-</td>` : `<td>${dist[k] === Infinity ? '∞' : dist[k] + (parent[k] || '')}</td>`).join('');
-                tbody.appendChild(row);
+                const rowHtml = `<tr><td>${u}</td>` + ['A', 'B', 'C', 'D', 'E'].map(k => (visited.includes(k) && k !== u) ? `<td>-</td>` : `<td>${dist[k] === Infinity ? '∞' : dist[k] + (parent[k] || '')}</td>`).join('') + `</tr>`;
+                tbodyHtml += rowHtml;
             }
-            renderGraph(visited, null);
-            document.getElementById('graphTrace').innerText = `> Shortest from A: C=3, E=5, B=7, D=9`;
-            isBusy = false;
+            steps.push({ kind: 'graph', visited: [...visited], current: null, activeEdge: null, tbodyHtml, ops, bigO: 'O((V+E) log V)', space: 'Greedy Shortest Path', line: 0, cpp, notes, desc: `Shortest paths from A complete in ${ops} vertex visits`, trace: `> Shortest from A: C=3, E=5, B=7, D=9` });
+            algoPlayer.play(steps, () => getSpeedMs(580));
         }
 
         /* ================= 5. EXPLAIN COMPLEXITY & CSV HELPERS ================= */
         function closeAlgoBanner(sec) { document.getElementById(`banner-${sec}`).classList.remove('active'); }
 
         function explainAlgoComplexity() {
+            if (isBusy) return;
+            if (algoPlayer.steps.length > 0) {
+                algoPlayer.replay(() => getSpeedMs(500));
+                return;
+            }
             if (activeTab === 'search') {
-                const b = document.getElementById('banner-search'); b.classList.add('active');
-                if (lastSearchMethod === 'seq') {
-                    document.getElementById('bannerText-search').innerHTML = `<b>O(n) Sequential Search:</b> Must inspect up to all ${searchArr.length} items one-by-one from index 0.`;
-                    document.getElementById('bannerBadge-search').innerText = `Worst: ${searchArr.length} steps`;
-                } else {
-                    const maxLog = Math.ceil(Math.log2(searchArr.length));
-                    document.getElementById('bannerText-search').innerHTML = `<b>O(log n) Binary Search:</b> Eliminates half of the sorted array each comparison (max ${maxLog} steps for ${searchArr.length} items!).`;
-                    document.getElementById('bannerBadge-search').innerText = `Max: ${maxLog} steps`;
-                }
+                runBinarySearch();
             } else if (activeTab === 'sort') {
-                const b = document.getElementById('banner-sort'); b.classList.add('active');
-                const n = sortArr.length;
-                document.getElementById('bannerText-sort').innerHTML = `<b>O(n²) Nested Loops:</b> For n=${n} elements, outer loop runs n-1 times & inner loop scans remaining items (~${(n*(n-1))/2} comparisons).`;
-                document.getElementById('bannerBadge-sort').innerText = `~${(n*(n-1))/2} ops`;
+                runSelectionSort();
+            } else if (activeTab === 'graph') {
+                runDijkstra();
             } else {
-                alert("Click Run above to see the step-by-step analysis in the explanation panel!");
+                hashInsert();
             }
         }
 
@@ -779,11 +978,11 @@ for (each neighbor v of u) {
             reader.readAsText(file);
         }
 
-        function setSidebar(notes, time, space, cpp) {
+        function setSidebar(notes, time, space, cpp, activeLine = -1) {
             document.getElementById('taNotes').innerHTML = notes;
             document.getElementById('timeComplexity').innerText = time;
             document.getElementById('spaceComplexity').innerText = space;
-            document.getElementById('cppCode').innerText = cpp;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
         }
 
         if (activeTab === 'search') { renderSearchArray(); document.getElementById('statBigO').innerText = 'O(log n)'; }

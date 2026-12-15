@@ -6,18 +6,19 @@
     <title>Stack (Array) | DSA Studio</title>
     <link rel="stylesheet" href="styles.css">
     <style>
+        :root { --stack-scale: 1; }
         .stack-canvas {
             display: flex;
             align-items: flex-end;
             justify-content: center;
             width: 100%;
-            min-height: 290px;
-            padding-top: 20px;
+            min-height: 315px;
+            padding: 42px 100px 14px 0;
         }
 
         .stack-bucket {
-            width: 185px;
-            min-height: 260px;
+            width: 210px;
+            min-height: 270px;
             border-left: 3px solid var(--accent);
             border-right: 3px solid var(--accent);
             border-bottom: 3px solid var(--accent);
@@ -25,27 +26,30 @@
             display: flex;
             flex-direction: column-reverse;
             align-items: center;
-            padding: 12px;
+            padding: 14px;
             gap: 8px;
             background: var(--bg-surface);
             box-shadow: var(--shadow-sm);
             position: relative;
+            transform: scale(var(--stack-scale));
+            transform-origin: bottom center;
+            transition: transform 0.25s ease;
         }
 
         .stack-item {
-            width: 150px;
-            height: 40px;
+            width: 174px;
+            height: 44px;
             background: var(--bg-subtle);
             border: 1.5px solid var(--border);
             border-radius: 7px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 12px;
+            padding: 0 14px;
             color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 15px;
             position: relative;
             flex-shrink: 0;
             transition: all 0.25s ease;
@@ -132,6 +136,7 @@
                 </div>
 
                 <div class="board-card">
+                    <div id="stepBarMount"></div>
                     <div class="complexity-banner" id="complexityBanner">
                         <span id="complexityStepText">Tracing operation...</span>
                         <div style="display:flex; align-items:center; gap:8px;">
@@ -141,6 +146,7 @@
                     </div>
 
                     <div class="board-stage">
+                        <div class="stage-hud-mount"></div>
                         <div class="stack-canvas">
                             <div class="stack-bucket" id="stackBucket"></div>
                         </div>
@@ -186,7 +192,7 @@ class stack {
 
         <!-- CONCEPT & THEORY GUIDE -->
         <div class="guide-container" id="guideView">
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
                 <h3>يعني إيه Stack؟ ومبدأ LIFO</h3>
                 <p>الـ <b>Stack</b> عبارة عن هيكل بيانات خطي مقيد (Restricted Linear Structure)؛ بمعنى إن الدخول والخروج مسموح به من <b>طرف واحد بس وهو القمة (Top)</b>.</p>
                 <ul>
@@ -196,7 +202,7 @@ class stack {
                 </ul>
             </div>
 
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
                 <h3>جدول الكومبلكسيتي (Big-O Cheat Sheet)</h3>
                 <table class="guide-table">
                     <tr><th>Operation</th><th>Time Complexity</th><th>Why?</th></tr>
@@ -207,24 +213,32 @@ class stack {
                 </table>
             </div>
 
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
+                <h3>تطبيقات من الحياة الواقعية (Real-World Use Cases)</h3>
+                <ul>
+                    <li><b>زر التراجع (Undo - Ctrl+Z):</b> كل خطوة بتعملها بتدخل الـ Stack، ولما تضغط تراجع بيمسح آخر خطوة.</li>
+                    <li><b>استدعاء الدوال (Call Stack &amp; Recursion):</b> الكمبيوتر بيحفظ ترتيب الدوال والرجوع منها بالـ Stack.</li>
+                    <li><b>موازنة الأقواس في الكومبايلر:</b> التأكد إن كل قوس مفتوح <code>(</code> اتقفل بـ <code>)</code>.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>المميزات والعيوب</h3>
+                <ul>
+                    <li><b>المميزات:</b> كل العمليات الأساسية (<code>push</code> / <code>pop</code> / <code>peek</code>) بتتم في زمن ثابت <b>O(1)</b> بدون بحث.</li>
+                    <li><b>العيوب:</b> في المصفوفة الثابتة الحجم محدود بـ <code>MAX_SIZE</code> ومينفعش توصل لعنصر في النص من غير ما تخرج اللي فوقه.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card guide-span-2">
                 <h3>شكل المصفوفة في الذاكرة (Array Mapping)</h3>
                 <p>البرنامج بيخزن العناصر في مصفوفة عادية جداً، واللي بيحكم مين موجود ومين اتحذف هو متغير الـ <b>top</b>:</p>
-                <div style="display:flex; gap:12px; margin-top:14px; direction:ltr; align-items:center; justify-content:center; background:var(--bg-subtle); padding:18px; border-radius:8px; font-family:'JetBrains Mono'; font-size:13px;">
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; direction:ltr; align-items:center; justify-content:center; background:var(--bg-subtle); padding:18px; border-radius:8px; font-family:'JetBrains Mono'; font-size:13px;">
                     <span style="border:1.5px solid var(--border); padding:8px 14px; border-radius:6px; background:var(--bg-surface);">arr[0]: <b>10</b></span>
                     <span style="border:1.5px solid var(--border); padding:8px 14px; border-radius:6px; background:var(--bg-surface);">arr[1]: <b>20</b></span>
                     <span style="border:2px solid var(--accent); padding:8px 14px; border-radius:6px; background:var(--accent-soft); color:var(--accent);">arr[2]: <b>30</b> (top)</span>
                     <span style="border:1.5px dashed var(--border); padding:8px 14px; border-radius:6px; color:var(--text-muted);">arr[3]: empty</span>
                 </div>
-            </div>
-
-            <div class="guide-card" style="grid-column: span 2;">
-                <h3>تطبيقات من الحياة الواقعية (Real-World Use Cases)</h3>
-                <ul>
-                    <li><b>زر التراجع (Undo - Ctrl+Z):</b> كل خطوة بتعملها بتدخل الـ Stack، ولما تضغط تراجع بيمسح آخر خطوة.</li>
-                    <li><b>استدعاء الدوال (Call Stack & Recursion):</b> الكمبيوتر بيحفظ ترتيب الدوال والرجوع منها بالـ Stack.</li>
-                    <li><b>موازنة الأقواس في الكومبايلر:</b> التأكد إن كل قوس مفتوح <code>(</code> اتقفل بـ <code>)</code>.</li>
-                </ul>
             </div>
         </div>
     </div>
@@ -232,28 +246,48 @@ class stack {
     <script src="common.js"></script>
     <script>
         document.getElementById('appSidebar').innerHTML = buildSidebarHTML('stack');
+        document.getElementById('stepBarMount').innerHTML = buildStepToolbarHTML();
+        document.querySelector('.stage-hud-mount').innerHTML = buildStageHudHTML('', 'O(1)');
 
         let stackList = ["10", "20", "30"];
         let isAnimating = false;
+
+        const stackPlayer = new StepHistoryPlayer('', (s) => {
+            renderStack(s.animIdx ?? -1, s.animClass ?? '', s.items);
+            if (s.trace) document.getElementById('traceLog').innerText = s.trace;
+            if (s.notes !== undefined) setInfo(s.notes, s.bigO || 'O(1)', 'O(n)', s.cpp || '', s.line ?? -1);
+        }, () => { isAnimating = false; });
 
         (async function init() {
             const data = await callCppBackend('/stack/state');
             if (data && data.items) stackList = data.items;
             renderStack();
+            renderHighlightedCpp('cppCode', document.getElementById('cppCode').innerText, -1);
         })();
 
-        function updateTelemetry() {
-            document.getElementById('statSize').innerText = stackList.length;
-            document.getElementById('statTopIdx').innerText = stackList.length - 1;
-            document.getElementById('statTopVal').innerText = stackList.length > 0 ? stackList[stackList.length - 1] : 'none';
+        function updateStackScale(count) {
+            let scale = 1;
+            if (count <= 1) scale = 1.2;
+            else if (count <= 3) scale = 1.1;
+            else if (count <= 5) scale = 1.0;
+            else scale = Math.max(0.74, 1 - (count - 5) * 0.05);
+            document.documentElement.style.setProperty('--stack-scale', scale);
         }
 
-        function renderStack(animIdx = -1, animClass = '') {
-            updateTelemetry();
+        function updateTelemetry(listRef = stackList) {
+            document.getElementById('statSize').innerText = listRef.length;
+            document.getElementById('statTopIdx').innerText = listRef.length - 1;
+            document.getElementById('statTopVal').innerText = listRef.length > 0 ? listRef[listRef.length - 1] : 'none';
+        }
+
+        function renderStack(animIdx = -1, animClass = '', listOverride = null) {
+            const viewList = listOverride || stackList;
+            updateStackScale(viewList.length);
+            updateTelemetry(viewList);
             const bucket = document.getElementById('stackBucket');
             bucket.innerHTML = '';
 
-            if (stackList.length === 0) {
+            if (viewList.length === 0) {
                 bucket.innerHTML = `
                     <div style="position:absolute; bottom:18px; left:calc(100% + 16px); white-space:nowrap; color:var(--text-muted); font-family:'JetBrains Mono'; font-size:12px;">
                         ← top = -1 (Empty)
@@ -263,13 +297,13 @@ class stack {
                 return;
             }
 
-            stackList.forEach((val, idx) => {
+            viewList.forEach((val, idx) => {
                 const item = document.createElement('div');
                 item.className = 'stack-item';
                 if (idx === animIdx && animClass) item.classList.add(animClass);
                 item.innerHTML = `<span>${val}</span><span class="stack-idx">[${idx}]</span>`;
 
-                if (idx === stackList.length - 1) {
+                if (idx === viewList.length - 1) {
                     const badge = document.createElement('div');
                     badge.className = 'top-arrow-badge';
                     badge.innerText = `← top = ${idx}`;
@@ -283,55 +317,58 @@ class stack {
             if (isAnimating) return;
             const val = document.getElementById('stackInput').value.trim();
             if (!val) return;
+            isAnimating = true;
 
+            const before = [...stackList];
             const data = await callCppBackend(`/stack/push?val=${encodeURIComponent(val)}`);
             if (data && data.items) stackList = data.items;
             else stackList.push(val);
+            const after = [...stackList];
 
-            document.getElementById('traceLog').innerText = `> push("${val}") — top = ${stackList.length - 1}`;
-            renderStack(stackList.length - 1, 'stack-pushing');
-            setInfo(`<b>عملية الـ Push (إضافة للقمة):</b><br>زودنا مؤشر الـ <b>top</b> بمقدار 1 وحطينا القيمة (${val}) في المصفوفة في الإندكس [${stackList.length - 1}] مباشرة بدون أي لف أو دوران <b>O(1)</b>.`,
-                "O(1)", "O(n)",
-`void push(string v) {
+            const cpp = `void push(string v) {
     if(isfull()) return;
     top++;
     arr[top] = v;
-}`);
+}`;
+            stackPlayer.play([
+                { items: before, animIdx: before.length - 1, animClass: 'stack-peeking', line: 2, ops: 1, bigO: 'O(1)', desc: `Incrementing top (${before.length - 1} → ${after.length - 1})`, trace: `> top++`, cpp, notes: `بنتأكد إن المصفوفة مش مليانة ونزود الـ <b>top</b> بمقدار 1.` },
+                { items: after, animIdx: after.length - 1, animClass: 'stack-pushing', line: 3, ops: 1, bigO: 'O(1)', desc: `Placed "${val}" directly at arr[${after.length - 1}] — O(1)`, trace: `> push("${val}") — top = ${after.length - 1}`, cpp, notes: `<b>عملية الـ Push (إضافة للقمة):</b><br>حطينا القيمة (${val}) في arr[${after.length - 1}] مباشرة بدون أي دوران <b>O(1)</b>.` }
+            ], 420);
         }
 
         async function stackPop() {
             if (isAnimating || stackList.length === 0) return alert("Stack Underflow! الستاك فاضي.");
             isAnimating = true;
-            const popped = stackList[stackList.length - 1];
-            renderStack(stackList.length - 1, 'stack-popping');
-            await delay(420);
+            const before = [...stackList];
+            const popped = before[before.length - 1];
 
             const data = await callCppBackend('/stack/pop');
             if (data && data.items) stackList = data.items;
             else stackList.pop();
+            const after = [...stackList];
 
-            document.getElementById('traceLog').innerText = `> pop() — removed "${popped}"`;
-            renderStack();
-            isAnimating = false;
-            setInfo(`<b>عملية الـ Pop (إخراج من القمة):</b><br>خرج العنصر (${popped}) من القمة ونقصنا الـ <b>top</b> بواحد بس (` + "`top--`" + `)! كده القيمة القديمة مش بنبصلها تاني ووقتها <b>O(1)</b>.`,
-                "O(1)", "O(n)",
-`void pop() {
+            const cpp = `void pop() {
     if(isempty()) return;
     top--;
-}`);
+}`;
+            stackPlayer.play([
+                { items: before, animIdx: before.length - 1, animClass: 'stack-popping', line: 1, ops: 1, bigO: 'O(1)', desc: `Popping top element "${popped}" at arr[${before.length - 1}]`, trace: `> pop("${popped}")`, cpp, notes: `بنشوف أعلى عنصر عند الـ <b>top</b> (${popped}).` },
+                { items: after, animIdx: -1, animClass: '', line: 2, ops: 1, bigO: 'O(1)', desc: `Decremented top → ${after.length - 1} in O(1)`, trace: `> pop() — removed "${popped}"`, cpp, notes: `<b>عملية الـ Pop (إخراج من القمة):</b><br>خرج (${popped}) ونقصنا الـ <b>top</b> بواحد بس (` + "`top--`" + `) في وقت <b>O(1)</b>.` }
+            ], 420);
         }
 
         function stackPeek() {
-            if (stackList.length === 0) return alert("Stack is empty!");
-            const topVal = stackList[stackList.length - 1];
-            renderStack(stackList.length - 1, 'stack-peeking');
-            document.getElementById('traceLog').innerText = `> peek() — returned "${topVal}"`;
-            setInfo(`<b>عملية الـ Peek (معاينة القمة):</b><br>بصينا على العنصر اللي عند الـ <b>top</b> (${topVal}) ورجعنا قيمته بدون ما نحذفه أو نغير مكان الـ top.`,
-                "O(1)", "O(n)",
-`string peek() {
+            if (isAnimating || stackList.length === 0) return alert("Stack is empty!");
+            isAnimating = true;
+            const snap = [...stackList];
+            const topVal = snap[snap.length - 1];
+            const cpp = `string peek() {
     if(isempty()) return "";
     return arr[top];
-}`);
+}`;
+            stackPlayer.play([
+                { items: snap, animIdx: snap.length - 1, animClass: 'stack-peeking', line: 2, ops: 1, bigO: 'O(1)', desc: `Read arr[${snap.length - 1}] = "${topVal}" directly — O(1)`, trace: `> peek() — returned "${topVal}"`, cpp, notes: `<b>عملية الـ Peek (معاينة القمة):</b><br>بصينا على العنصر اللي عند الـ <b>top</b> (${topVal}) بدون حذفه.` }
+            ], 420);
         }
 
         async function clearStack() {
@@ -339,6 +376,7 @@ class stack {
             const data = await callCppBackend('/stack/clear');
             if (data && data.items) stackList = data.items;
             else stackList = [];
+            stackPlayer.reset('Stack cleared (top = -1)', 'O(1)');
             document.getElementById('traceLog').innerText = `> clear() — top = -1`;
             renderStack();
         }
@@ -351,19 +389,18 @@ class stack {
         async function explainComplexity() {
             if (isAnimating || stackList.length === 0) return;
             isAnimating = true;
-            const banner = document.getElementById('complexityBanner');
-            banner.classList.add('active');
-            renderStack(stackList.length - 1, 'stack-peeking');
-            document.getElementById('complexityStepText').innerHTML = `<b>O(1) Constant Time:</b> Array index <b>arr[top]</b> is accessed directly in 1 CPU jump!`;
-            document.getElementById('complexityStepBadge').innerText = `Total: 1 Step`;
-            isAnimating = false;
+            const snap = [...stackList];
+            const cpp = document.getElementById('cppCode').innerText;
+            stackPlayer.play([
+                { items: snap, animIdx: snap.length - 1, animClass: 'stack-peeking', line: 0, ops: 1, bigO: 'O(1)', desc: `O(1) Constant Time — direct jump to arr[top] in 1 step`, trace: `> complexity: O(1)`, cpp, notes: `<b>O(1):</b> الوصول لقمة الـ Stack بيتم بإندكس <b>arr[top]</b> مباشرة مهما كان عدد العناصر!` }
+            ], 450);
         }
 
-        function setInfo(notes, time, space, cpp) {
+        function setInfo(notes, time, space, cpp, activeLine = -1) {
             document.getElementById('taNotes').innerHTML = notes;
             document.getElementById('timeComplexity').innerText = time;
             document.getElementById('spaceComplexity').innerText = space;
-            document.getElementById('cppCode').innerText = cpp;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
         }
 
         function downloadSampleFile() {

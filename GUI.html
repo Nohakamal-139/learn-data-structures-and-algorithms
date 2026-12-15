@@ -7,17 +7,18 @@
     <link rel="stylesheet" href="styles.css">
     <style>
         :root { --node-scale: 1; }
-        .linked-list-canvas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px 0; width: 100%; }
-        .head-pointer { display: flex; flex-direction: column; align-items: center; margin-right: 14px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13.5px; transform: scale(var(--node-scale)); }
-        .node-wrapper { display: flex; align-items: center; transform: scale(var(--node-scale)); transform-origin: left center; transition: transform 0.25s ease; }
+        .linked-list-canvas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px 0; width: 100%; padding: 12px 8px; }
+        .head-pointer { display: flex; flex-direction: column; align-items: center; margin-right: calc(14px * var(--node-scale)); font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: calc(14px * var(--node-scale)); transition: all 0.25s ease; }
+        .node-wrapper { display: flex; align-items: center; transition: all 0.25s ease; }
         .node-container { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .node-tag { font-size: 11px; font-weight: 600; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; }
+        .node-tag { font-size: calc(11.5px * var(--node-scale)); font-weight: 700; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: calc(5px * var(--node-scale)); }
         .node-box { display: flex; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-surface); overflow: hidden; box-shadow: var(--shadow-sm); position: relative; transition: all 0.2s ease; }
         .node-container:hover .node-box { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-        .node-val { padding: 12px 18px; font-weight: 700; color: var(--text-primary); min-width: 50px; text-align: center; border-right: 1.5px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 14.5px; }
-        .node-ptr { background: var(--bg-subtle); padding: 12px 14px; font-size: 12px; color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; min-width: 44px; }
+        .node-val { padding: calc(13px * var(--node-scale)) calc(18px * var(--node-scale)); font-weight: 700; color: var(--text-primary); min-width: calc(56px * var(--node-scale)); text-align: center; border-right: 1.5px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: calc(15px * var(--node-scale)); }
+        .node-ptr { background: var(--bg-subtle); padding: calc(13px * var(--node-scale)) calc(14px * var(--node-scale)); font-size: calc(12.5px * var(--node-scale)); color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; min-width: calc(48px * var(--node-scale)); }
         .node-ptr.is-null { color: var(--danger); background: var(--danger-soft); }
-        .arrow { display: flex; align-items: center; color: var(--text-muted); padding: 0 8px; }
+        .arrow { display: flex; align-items: center; color: var(--text-muted); padding: 0 calc(8px * var(--node-scale)); }
+        .arrow svg { width: calc(24px * var(--node-scale)); height: calc(14px * var(--node-scale)); }
         .node-rising { animation: riseUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards; border-color: var(--success) !important; box-shadow: 0 0 0 3px var(--success-soft) !important; }
         @keyframes riseUp { 0% { opacity: 0; transform: translateY(25px); } 100% { opacity: 1; transform: translateY(0); } }
         .node-visiting { border-color: var(--accent) !important; background: var(--accent-soft) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; }
@@ -83,6 +84,7 @@
                 </div>
 
                 <div class="board-card">
+                    <div id="stepBarMount"></div>
                     <div class="complexity-banner" id="complexityBanner">
                         <span id="complexityStepText">Tracing operation...</span>
                         <div style="display:flex; align-items:center; gap:8px;">
@@ -92,6 +94,7 @@
                     </div>
 
                     <div class="board-stage">
+                        <div class="stage-hud-mount"></div>
                         <div class="linked-list-canvas" id="listCanvas"></div>
                     </div>
 
@@ -173,8 +176,17 @@
                 </ul>
             </div>
 
-            <!-- الصف الثاني: الرسم التوضيحي للذاكرة + أمثلة من الواقع -->
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
+                <h3>تطبيقات من الحياة الواقعية (Real-World Use Cases)</h3>
+                <ul>
+                    <li><b>قائمة الأغاني (Music Playlist):</b> الانتقال من أغنية للتالية بسهولة.</li>
+                    <li><b>أزرار المتصفح (Forward / Back):</b> التنقل بين الصفحات المفتوحة.</li>
+                    <li><b>معرض الصور (Image Viewer):</b> ربط الصور المتتالية دون إعادة نسخها في الذاكرة.</li>
+                </ul>
+            </div>
+
+            <!-- الرسم التوضيحي للذاكرة بعرض الصف كامل -->
+            <div class="guide-card guide-span-2">
                 <h3>شكل التخزين في الذاكرة (Memory Layout Diagram)</h3>
                 <p>لاحظ الفرق: الـ <b>Array</b> محجوزة في عناوين متلاصقة، بينما الـ <b>Linked List</b> مبعثرة في الذاكرة وكل نود تحمل عنوان التالية:</p>
                 <div style="display:flex; flex-wrap:wrap; gap:20px; margin-top:14px; direction:ltr; align-items:center; justify-content:space-around; background:var(--bg-subtle); padding:18px; border-radius:8px;">
@@ -199,21 +211,15 @@
                     </div>
                 </div>
             </div>
-
-            <div class="guide-card">
-                <h3>تطبيقات من الحياة الواقعية (Real-World Use Cases)</h3>
-                <ul>
-                    <li><b>قائمة الأغاني (Music Playlist):</b> الانتقال من أغنية للتالية بسهولة.</li>
-                    <li><b>أزرار المتصفح (Forward / Back):</b> التنقل بين الصفحات المفتوحة.</li>
-                    <li><b>معرض الصور (Image Viewer):</b> ربط الصور المتتالية دون إعادة نسخها في الذاكرة.</li>
-                </ul>
-            </div>
         </div>
     </div>
 
     <!-- Click-on-Node Menu -->
     <div class="node-popover" id="nodePopover">
         <div class="popover-header" id="popoverTitle">Node #1</div>
+        <div style="padding: 4px 6px;">
+            <input type="text" id="popoverValue" class="input-field" style="width:100%; font-size:12px; padding:5px 8px;" placeholder="Value to insert">
+        </div>
         <button class="popover-btn" onclick="popoverInsertAfter()">+ Insert after this node</button>
         <button class="popover-btn danger" onclick="popoverDeleteNode()">Delete this node</button>
     </div>
@@ -221,38 +227,52 @@
     <script src="common.js"></script>
     <script>
         document.getElementById('appSidebar').innerHTML = buildSidebarHTML('ll');
+        document.getElementById('stepBarMount').innerHTML = buildStepToolbarHTML();
+        document.querySelector('.stage-hud-mount').innerHTML = buildStageHudHTML('', 'O(1)');
 
         let linkedList = ["10", "20", "30"];
         let selectedNodeIndex = -1;
         let lastOp = { type: 'insert_begin', targetIdx: 0 };
         let isAnimating = false;
 
+        const llPlayer = new StepHistoryPlayer('', (s) => {
+            renderList(s.animIdx ?? -1, s.animClass ?? '', s.items);
+            if (s.trace) document.getElementById('traceLog').innerText = s.trace;
+            if (s.notes !== undefined) setInfo(s.notes, s.bigO || 'O(1)', 'O(1)', s.cpp || '', s.line ?? -1);
+        }, () => { isAnimating = false; });
+
         (async function init() {
             const serverData = await callCppBackend('/ll/state');
             if (serverData) linkedList = serverData;
             renderList();
+            renderHighlightedCpp('cppCode', document.getElementById('cppCode').innerText, -1);
         })();
 
-        function updateDynamicScale() {
-            const count = linkedList.length;
-            let scale = 1;
-            if (count > 5) scale = Math.max(0.75, 1 - (count - 5) * 0.04);
+        function updateDynamicScale(countOverride = null) {
+            const count = countOverride !== null ? countOverride : linkedList.length;
+            let scale = 1.05;
+            if (count <= 1) scale = 1.45;
+            else if (count === 2) scale = 1.3;
+            else if (count === 3) scale = 1.16;
+            else if (count <= 5) scale = 1.04;
+            else scale = Math.max(0.72, 1.04 - (count - 5) * 0.05);
             document.documentElement.style.setProperty('--node-scale', scale);
         }
 
-        function updateTelemetry() {
-            document.getElementById('statCount').innerText = linkedList.length;
-            document.getElementById('statHead').innerText = linkedList.length > 0 ? linkedList[0] : 'null';
-            document.getElementById('statTail').innerText = linkedList.length > 0 ? linkedList[linkedList.length - 1] : 'null';
+        function updateTelemetry(listRef = linkedList) {
+            document.getElementById('statCount').innerText = listRef.length;
+            document.getElementById('statHead').innerText = listRef.length > 0 ? listRef[0] : 'null';
+            document.getElementById('statTail').innerText = listRef.length > 0 ? listRef[listRef.length - 1] : 'null';
         }
 
-        function renderList(animIdx = -1, animClass = '') {
-            updateDynamicScale();
-            updateTelemetry();
+        function renderList(animIdx = -1, animClass = '', listOverride = null) {
+            const viewList = listOverride || linkedList;
+            updateDynamicScale(viewList.length);
+            updateTelemetry(viewList);
             const canvas = document.getElementById('listCanvas');
             canvas.innerHTML = '';
 
-            if (linkedList.length === 0) {
+            if (viewList.length === 0) {
                 canvas.innerHTML = `<div class="head-pointer"><span>head → null</span><span style="font-size:12px; color:var(--text-muted); font-weight:400; margin-top:4px;">(القائمة فاضية حالياً)</span></div>`;
                 return;
             }
@@ -262,8 +282,8 @@
             headDiv.innerHTML = `<span>head</span><span>→</span>`;
             canvas.appendChild(headDiv);
 
-            linkedList.forEach((val, index) => {
-                const isLast = (index === linkedList.length - 1);
+            viewList.forEach((val, index) => {
+                const isLast = (index === viewList.length - 1);
                 const nextPtr = isLast ? 'null' : `#${index + 2}`;
 
                 const wrapper = document.createElement('div');
@@ -295,6 +315,8 @@
             selectedNodeIndex = index;
             const popover = document.getElementById('nodePopover');
             document.getElementById('popoverTitle').innerText = `Node #${index + 1} ("${val}")`;
+            const popInput = document.getElementById('popoverValue');
+            if (popInput) popInput.value = document.getElementById('nodeValue').value.trim() || '25';
             popover.style.left = `${event.clientX}px`;
             popover.style.top = `${event.clientY + 12}px`;
             popover.classList.add('open');
@@ -302,27 +324,64 @@
 
         async function popoverInsertAfter() {
             document.getElementById('nodePopover').classList.remove('open');
-            const val = document.getElementById('nodeValue').value.trim();
-            if (!val) return alert("اكتب القيمة الأول في الخانة فوق!");
+            if (isAnimating) return;
+            const popInput = document.getElementById('popoverValue');
+            const val = (popInput && popInput.value.trim()) || document.getElementById('nodeValue').value.trim();
+            if (!val) return alert("اكتب القيمة الأول!");
 
+            isAnimating = true;
+            const before = [...linkedList];
+            const targetVal = before[selectedNodeIndex];
             const serverData = await callCppBackend(`/ll/insert_after_idx?idx=${selectedNodeIndex}&val=${encodeURIComponent(val)}`);
             if (serverData) linkedList = serverData;
             else linkedList.splice(selectedNodeIndex + 1, 0, val);
-
+            const after = [...linkedList];
             lastOp = { type: 'insert_after', targetIdx: selectedNodeIndex };
-            document.getElementById('traceLog').innerText = `> insert_after_node(Node #${selectedNodeIndex + 1}, "${val}")`;
-            renderList(selectedNodeIndex + 1, 'node-rising');
 
-            setInfo(`<b>الإضافة في النص (Insert After Node #${selectedNodeIndex + 1}):</b><br>
-            1. وصلنا للعربية رقم #${selectedNodeIndex + 1}.<br>
-            2. ربطنا العربية الجديدة (${val}) بالعربية اللي بعدها عشان القطر مايتقطعش.<br>
-            3. وعدلنا مؤشر #${selectedNodeIndex + 1} يشاور على الجديدة!`, "O(n)", "O(1)",
-`void insert_after_node(node* prev, string v) {
-    if(prev == nullptr) return;
+            const cpp = `node* prev(string v) {
+    node* current = head;
+    while (current != nullptr && current->data != v)
+        current = current->next;
+    return current;
+}
+
+void insert_after_node(node* prevNode, string v) {
+    if (prevNode == nullptr) return;
     node* new_node = new node(v);
-    new_node->next = prev->next;
-    prev->next = new_node;
-}`);
+    new_node->next = prevNode->next;
+    prevNode->next = new_node;
+}`;
+            const steps = [];
+            for (let i = 0; i <= selectedNodeIndex; i++) {
+                const isMatch = i === selectedNodeIndex;
+                steps.push({
+                    items: before,
+                    animIdx: i,
+                    animClass: 'node-visiting',
+                    line: isMatch ? 4 : 2,
+                    ops: i + 1,
+                    bigO: 'O(n)',
+                    desc: isMatch ? `prev("${targetVal}") found Node #${i + 1}!` : `prev("${targetVal}") checking Node #${i + 1} ("${before[i]}")`,
+                    trace: `> prev("${targetVal}") → step ${i + 1}`,
+                    cpp,
+                    notes: isMatch
+                        ? `<b>1. دالة prev("${targetVal}"):</b><br>المؤشر <code>current</code> وصل للنود المطلوبة (#${i + 1}) ورجع عنوانها عشان نضيف بعدها.`
+                        : `<b>1. البحث بدالة prev("${targetVal}"):</b><br>الـ Linked List مش بتوصل للنص مباشرة، فـ <code>current</code> بيمشي من الـ <b>head</b> خطوة بخطوة (عربية #${i + 1}).`
+                });
+            }
+            steps.push({
+                items: after,
+                animIdx: selectedNodeIndex + 1,
+                animClass: 'node-rising',
+                line: 11,
+                ops: selectedNodeIndex + 2,
+                bigO: 'O(n)',
+                desc: `insert_after_node: linked "${val}" after "${targetVal}"`,
+                trace: `> insert_after_node(prev("${targetVal}"), "${val}")`,
+                cpp,
+                notes: `<b>2. دالة insert_after_node:</b><br>بعد ما جبنا <code>prevNode</code>، عملنا نود جديدة (<b>${val}</b>) وربطناها باللي بعدها الأول عشان السلسلة متتقطعش، وبعدين خلينا #${selectedNodeIndex + 1} تشاور عليها!`
+            });
+            llPlayer.play(steps, 560);
         }
 
         async function popoverDeleteNode() {
@@ -331,24 +390,14 @@
             isAnimating = true;
 
             const idx = selectedNodeIndex;
-            renderList(idx, 'node-deleting');
-            await delay(550);
-
+            const before = [...linkedList];
             const serverData = await callCppBackend(`/ll/delete_idx?idx=${idx}`);
             if (serverData) linkedList = serverData;
             else linkedList.splice(idx, 1);
-
+            const after = [...linkedList];
             lastOp = { type: idx === 0 ? 'delete_begin' : 'delete_idx', targetIdx: Math.min(idx, Math.max(0, linkedList.length - 1)) };
-            document.getElementById('traceLog').innerText = idx === 0 ? `> delete_at_beginning()` : `> delet_after_node(Node #${idx})`;
-            renderList();
-            isAnimating = false;
 
-            const time = idx === 0 ? "O(1)" : "O(n)";
-            setInfo(idx === 0 ?
-                `<b>حذف أول عربية:</b><br>نقلنا الـ <b>head</b> خطوة واحدة للعربية التانية، ومسحنا الأولى من الرامات فوراً!` :
-                `<b>حذف العربية رقم #${idx + 1}:</b><br>1. وصلنا للعربية اللي قبلها.<br>2. ربطناها بالعربية اللي بعدها علطول (نطينا من فوقها).<br>3. مسحناها من الذاكرة بـ <b>delete</b>.`,
-                time, "O(1)",
-idx === 0 ? `void delete_at_beginning() {
+            const cpp = idx === 0 ? `void delete_at_beginning() {
     node* temp = head;
     head = head->next;
     delete temp;
@@ -356,88 +405,113 @@ idx === 0 ? `void delete_at_beginning() {
     node* node_to_delete = prev->next;
     prev->next = node_to_delete->next;
     delete node_to_delete;
-}`);
+}`;
+            const steps = [];
+            if (idx === 0) {
+                steps.push({ items: before, animIdx: 0, animClass: 'node-deleting', line: 2, ops: 1, bigO: 'O(1)', desc: `Moving head past Node #1 ("${before[0]}")`, trace: `> delete_at_beginning()`, cpp, notes: `<b>حذف أول عربية:</b><br>نقلنا الـ <b>head</b> للعربية التانية، وهنمسح الأولى فوراً!` });
+                steps.push({ items: after, animIdx: -1, animClass: '', line: 3, ops: 1, bigO: 'O(1)', desc: `Deleted head in constant time O(1)`, trace: `> delete_at_beginning()`, cpp, notes: `تم مسح أول عربية من الذاكرة في خطوة واحدة <b>O(1)</b>!` });
+            } else {
+                for (let i = 0; i < idx; i++) {
+                    steps.push({ items: before, animIdx: i, animClass: 'node-visiting', line: 0, ops: i + 1, bigO: 'O(n)', desc: `Traversing to prev Node #${i + 1}`, trace: `> step ${i + 1}: at Node #${i + 1}`, cpp, notes: `بنمشي لحد العربية اللي قبل المحذوفة (#${idx}).` });
+                }
+                steps.push({ items: before, animIdx: idx, animClass: 'node-deleting', line: 2, ops: idx + 1, bigO: 'O(n)', desc: `Unlinking Node #${idx + 1} ("${before[idx]}")`, trace: `> delet_after_node(Node #${idx})`, cpp, notes: `نطّينا فوق العربية رقم #${idx + 1} وربطنا اللي قبلها باللي بعدها.` });
+                steps.push({ items: after, animIdx: -1, animClass: '', line: 3, ops: idx + 1, bigO: 'O(n)', desc: `Freed Node #${idx + 1} from memory`, trace: `> delet_after_node(Node #${idx})`, cpp, notes: `<b>حذف العربية رقم #${idx + 1}:</b><br>اتمسحت من الذاكرة بـ <b>delete</b> والترتيب سليم.` });
+            }
+            llPlayer.play(steps, 480);
         }
 
         async function insertBeginning() {
             if (isAnimating) return;
+            isAnimating = true;
             const val = document.getElementById('nodeValue').value.trim();
-            if (!val) return;
+            if (!val) { isAnimating = false; return; }
+            const before = [...linkedList];
             const serverData = await callCppBackend(`/ll/insert_begin?val=${encodeURIComponent(val)}`);
             if (serverData) linkedList = serverData;
             else linkedList.unshift(val);
+            const after = [...linkedList];
 
             lastOp = { type: 'insert_begin', targetIdx: 0 };
-            document.getElementById('traceLog').innerText = `> insert_at_beginning("${val}")`;
-            renderList(0, 'node-rising');
-            setInfo(`<b>الإضافة في الأول خالص (Add Start):</b><br>دي أسرع عملية في الـ Linked List! عملنا نود جديدة شايلة (${val})، وخليناها تشاور على أول نود قديمة، وحركنا الـ <b>head</b> ليها في خطوة واحدة <b>O(1)</b>.`, "O(1)", "O(1)",
-`void insert_at_beginning(string v) {
+            const cpp = `void insert_at_beginning(string v) {
     node* new_node = new node(v);
     new_node->next = head;
     head = new_node;
-}`);
+}`;
+            llPlayer.play([
+                { items: before, animIdx: 0, animClass: 'node-visiting', line: 1, ops: 1, bigO: 'O(1)', desc: `Allocating new node("${val}") pointing to head`, trace: `> new node("${val}")`, cpp, notes: `عملنا نود جديدة شايلة (${val}) وهنخليها تشاور على أول نود حالية.` },
+                { items: after, animIdx: 0, animClass: 'node-rising', line: 3, ops: 1, bigO: 'O(1)', desc: `Updated head in 1 step — O(1)`, trace: `> insert_at_beginning("${val}")`, cpp, notes: `<b>الإضافة في الأول خالص (Add Start):</b><br>حركنا الـ <b>head</b> ليها في خطوة واحدة <b>O(1)</b>!` }
+            ], 450);
         }
 
         async function insertEnd() {
             if (isAnimating) return;
+            isAnimating = true;
             const val = document.getElementById('nodeValue').value.trim();
-            if (!val) return;
+            if (!val) { isAnimating = false; return; }
+            const before = [...linkedList];
             const serverData = await callCppBackend(`/ll/insert_end?val=${encodeURIComponent(val)}`);
             if (serverData) linkedList = serverData;
             else linkedList.push(val);
+            const after = [...linkedList];
 
             lastOp = { type: 'insert_end', targetIdx: linkedList.length - 1 };
-            document.getElementById('traceLog').innerText = `> insert_at_end("${val}")`;
-            renderList(linkedList.length - 1, 'node-rising');
-            setInfo(`<b>الإضافة في الآخر (Add End):</b><br>عشان معندناش غير مؤشر الـ <b>head</b>، عملنا مؤشر مؤقت مشي على القطر كله لحد ما لقى النود اللي مؤشرها <b>null</b> وربطها بالجديدة (${val})! الوقت هنا <b>O(n)</b>.`, "O(n)", "O(1)",
-`void insert_at_end(string v) {
+            const cpp = `void insert_at_end(string v) {
     node* new_node = new node(v);
     if(!head) { head = new_node; return; }
     node* temp = head;
     while(temp->next != nullptr) temp = temp->next;
     temp->next = new_node;
-}`);
+}`;
+            const steps = [];
+            for (let i = 0; i < before.length; i++) {
+                steps.push({ items: before, animIdx: i, animClass: 'node-visiting', line: 4, ops: i + 1, bigO: 'O(n)', desc: `Traversing Node #${i + 1} ("${before[i]}") looking for null`, trace: `> step ${i + 1}: temp = #${i + 1}`, cpp, notes: `بنمشي بمؤشر <b>temp</b> على القطر (عربية #${i + 1}) لحد ما نوصل لآخر نود.` });
+            }
+            steps.push({ items: after, animIdx: after.length - 1, animClass: 'node-rising', line: 5, ops: before.length + 1, bigO: 'O(n)', desc: `Linked "${val}" at tail in ${before.length + 1} ops`, trace: `> insert_at_end("${val}")`, cpp, notes: `<b>الإضافة في الآخر (Add End):</b><br>وصلنا لآخر نود وربطناها بالجديدة (${val})! الوقت هنا <b>O(n)</b>.` });
+            llPlayer.play(steps, 460);
         }
 
         async function deleteBeginning() {
             if (isAnimating || linkedList.length === 0) return;
             isAnimating = true;
-            renderList(0, 'node-deleting');
-            await delay(550);
+            const before = [...linkedList];
             const serverData = await callCppBackend('/ll/delete_begin');
             if (serverData) linkedList = serverData;
             else linkedList.shift();
+            const after = [...linkedList];
             lastOp = { type: 'delete_begin', targetIdx: 0 };
-            document.getElementById('traceLog').innerText = `> delete_at_beginning()`;
-            renderList();
-            isAnimating = false;
-            setInfo(`<b>مسح أول عربية:</b><br>زقينا الـ <b>head</b> خطوة لقدام ومسحنا الأولى من الذاكرة في خطوة واحدة <b>O(1)</b>!`, "O(1)", "O(1)",
-`void delete_at_beginning() {
+            const cpp = `void delete_at_beginning() {
     node* temp = head;
     head = head->next;
     delete temp;
-}`);
+}`;
+            llPlayer.play([
+                { items: before, animIdx: 0, animClass: 'node-deleting', line: 2, ops: 1, bigO: 'O(1)', desc: `Advancing head from "${before[0]}" to next`, trace: `> head = head->next`, cpp, notes: `زقينا الـ <b>head</b> خطوة لقدام تمهيداً لمسح أول نود.` },
+                { items: after, animIdx: -1, animClass: '', line: 3, ops: 1, bigO: 'O(1)', desc: `Deleted head in 1 step — O(1)`, trace: `> delete_at_beginning()`, cpp, notes: `<b>مسح أول عربية:</b><br>مسحنا الأولى من الذاكرة في خطوة واحدة <b>O(1)</b>!` }
+            ], 480);
         }
 
         async function deleteEnd() {
             if (isAnimating || linkedList.length === 0) return;
             isAnimating = true;
-            renderList(linkedList.length - 1, 'node-deleting');
-            await delay(550);
+            const before = [...linkedList];
             const serverData = await callCppBackend('/ll/delete_end');
             if (serverData) linkedList = serverData;
             else linkedList.pop();
+            const after = [...linkedList];
             lastOp = { type: 'delete_end', targetIdx: Math.max(0, linkedList.length - 1) };
-            document.getElementById('traceLog').innerText = `> delete_at_end()`;
-            renderList();
-            isAnimating = false;
-            setInfo(`<b>مسح آخر عربية:</b><br>لازم نقف قبل الأخيرة بخطوة (` + "`temp->next->next != nullptr`" + `)، عشان نمسح الأخيرة ونخلي اللي قبلها تشاور على <b>null</b>! الوقت <b>O(n)</b>.`, "O(n)", "O(1)",
-`void delete_at_end() {
+            const cpp = `void delete_at_end() {
     node* temp = head;
     while(temp->next->next != nullptr) temp = temp->next;
     delete temp->next;
     temp->next = nullptr;
-}`);
+}`;
+            const steps = [];
+            for (let i = 0; i < Math.max(1, before.length - 1); i++) {
+                steps.push({ items: before, animIdx: i, animClass: 'node-visiting', line: 2, ops: i + 1, bigO: 'O(n)', desc: `Walking to node before tail (#${i + 1})`, trace: `> step ${i + 1}: temp = #${i + 1}`, cpp, notes: `بنوقف قبل الأخيرة بخطوة (` + "`temp->next->next != nullptr`" + `).` });
+            }
+            steps.push({ items: before, animIdx: before.length - 1, animClass: 'node-deleting', line: 3, ops: before.length, bigO: 'O(n)', desc: `Deleting last node ("${before[before.length - 1]}")`, trace: `> delete temp->next`, cpp, notes: `بنمحي آخر عربية من الذاكرة.` });
+            steps.push({ items: after, animIdx: -1, animClass: '', line: 4, ops: before.length, bigO: 'O(n)', desc: `Set new tail next = nullptr (${before.length} ops)`, trace: `> delete_at_end()`, cpp, notes: `<b>مسح آخر عربية:</b><br>خلينا اللي قبلها تشاور على <b>null</b>! الوقت <b>O(n)</b>.` });
+            llPlayer.play(steps, 460);
         }
 
         async function clearList() {
@@ -445,6 +519,7 @@ idx === 0 ? `void delete_at_beginning() {
             const serverData = await callCppBackend('/ll/clear');
             if (serverData) linkedList = serverData;
             else linkedList = [];
+            llPlayer.reset('List cleared — ready for new operations', 'O(1)');
             document.getElementById('traceLog').innerText = `> clear()`;
             renderList();
         }
@@ -457,33 +532,27 @@ idx === 0 ? `void delete_at_beginning() {
         async function explainComplexity() {
             if (isAnimating || linkedList.length === 0) return;
             isAnimating = true;
-            const banner = document.getElementById('complexityBanner');
-            const text = document.getElementById('complexityStepText');
-            const badge = document.getElementById('complexityStepBadge');
-            banner.classList.add('active');
-
+            const cpp = document.getElementById('cppCode').innerText;
+            const snap = [...linkedList];
             if (lastOp.type === 'insert_begin' || lastOp.type === 'delete_begin') {
-                renderList(0, 'node-visiting');
-                text.innerHTML = `<b>O(1) Constant Time:</b> Direct access to <b>head</b> in 1 step!`;
-                badge.innerText = `Total: 1 Step`;
+                llPlayer.play([
+                    { items: snap, animIdx: 0, animClass: 'node-visiting', line: 1, ops: 1, bigO: 'O(1)', desc: `O(1) Constant Time — direct access to head in 1 step`, trace: `> complexity: O(1)`, cpp, notes: `<b>O(1):</b> الوصول للبداية مباشر من الـ <b>head</b> في خطوة واحدة!` }
+                ], 500);
             } else {
-                const limit = (lastOp.type === 'insert_end' || lastOp.type === 'delete_end') ? linkedList.length - 1 : Math.min(linkedList.length - 1, lastOp.targetIdx);
+                const limit = (lastOp.type === 'insert_end' || lastOp.type === 'delete_end') ? snap.length - 1 : Math.min(snap.length - 1, lastOp.targetIdx);
+                const steps = [];
                 for (let i = 0; i <= limit; i++) {
-                    renderList(i, 'node-visiting');
-                    text.innerHTML = `<b>O(n) Linear Time:</b> Following pointers from head (visiting Node #${i + 1})...`;
-                    badge.innerText = `Step ${i + 1} / ${limit + 1}`;
-                    await delay(900);
+                    steps.push({ items: snap, animIdx: i, animClass: 'node-visiting', line: 0, ops: i + 1, bigO: 'O(n)', desc: `O(n) Linear Walk — visiting Node #${i + 1} of ${snap.length}`, trace: `> step ${i + 1}/${limit + 1}`, cpp, notes: `<b>O(n):</b> كل ما القائمة تكبر، بنمشي خطوات أكتر (خطوة ${i + 1} من ${limit + 1}).` });
                 }
-                text.innerHTML = `<b>Completed in ${limit + 1} steps!</b> Time grows linearly with list size (n).`;
+                llPlayer.play(steps, 620);
             }
-            isAnimating = false;
         }
 
-        function setInfo(notes, time, space, cpp) {
+        function setInfo(notes, time, space, cpp, activeLine = -1) {
             document.getElementById('taNotes').innerHTML = notes;
             document.getElementById('timeComplexity').innerText = time;
             document.getElementById('spaceComplexity').innerText = space;
-            document.getElementById('cppCode').innerText = cpp;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
         }
 
         function downloadSampleFile() {

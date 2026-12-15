@@ -58,7 +58,7 @@ function switchViewMode(mode) {
     const btnGuide = document.getElementById('btnModeGuide');
 
     if (mode === 'lab') {
-        lab.style.display = 'flex';
+        lab.style.display = '';
         guide.classList.remove('active');
         btnLab.classList.add('active');
         btnGuide.classList.remove('active');
@@ -90,67 +90,46 @@ function buildSidebarHTML(activePage) {
     const algoTab = urlParams.get('tab') || 'search';
 
     return `
-        <div style="overflow-y:auto;">
+        <div class="topbar-left">
             <div class="sidebar-brand">
                 <div class="logo-mark">DS</div>
                 <div class="brand-text">
                     <span class="brand-title">DSA Studio</span>
-                    <span class="brand-sub">CS 201 Interactive</span>
+                    <span class="brand-sub">Interactive Visualizer</span>
                 </div>
             </div>
 
-            <div class="nav-section">
-                <div class="nav-section-title">Data Structures</div>
-                <a href="GUI.html" class="sidebar-link ${activePage === 'll' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                    Linked List
-                </a>
-                <a href="stack.html" class="sidebar-link ${activePage === 'stack' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                    Stack (Array)
-                </a>
-                <a href="queue.html" class="sidebar-link ${activePage === 'queue' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    Queue (Array)
-                </a>
-                <a href="tree.html" class="sidebar-link ${activePage === 'tree' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"></circle><circle cx="6" cy="19" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="10.5" y1="7.5" x2="7.5" y2="16.5"></line><line x1="13.5" y1="7.5" x2="16.5" y2="16.5"></line></svg>
-                    Binary Search Tree
-                </a>
-            </div>
-
-            <div class="nav-section">
-                <div class="nav-section-title">Algorithms</div>
-                <a href="algorithms.html?tab=search" class="sidebar-link ${activePage === 'algo' && algoTab === 'search' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    Searching
-                </a>
-                <a href="algorithms.html?tab=sort" class="sidebar-link ${activePage === 'algo' && algoTab === 'sort' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                    Sorting (Bubble/Select)
-                </a>
-                <a href="algorithms.html?tab=hash" class="sidebar-link ${activePage === 'algo' && algoTab === 'hash' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
-                    Hashing & Collisions
-                </a>
-                <a href="algorithms.html?tab=graph" class="sidebar-link ${activePage === 'algo' && algoTab === 'graph' ? 'active' : ''}">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="3"></circle><circle cx="19" cy="6" r="3"></circle><circle cx="19" cy="18" r="3"></circle><line x1="7.7" y1="10.8" x2="16.3" y2="7.2"></line><line x1="7.7" y1="13.2" x2="16.3" y2="16.8"></line></svg>
-                    Graphs & Dijkstra
-                </a>
-            </div>
+            <nav class="topbar-nav">
+                <div class="nav-group">
+                    <span class="nav-group-label">Structures</span>
+                    <a href="GUI.html" class="sidebar-link ${activePage === 'll' ? 'active' : ''}">Linked List</a>
+                    <a href="stack.html" class="sidebar-link ${activePage === 'stack' ? 'active' : ''}">Stack</a>
+                    <a href="queue.html" class="sidebar-link ${activePage === 'queue' ? 'active' : ''}">Queue</a>
+                    <a href="tree.html" class="sidebar-link ${activePage === 'tree' ? 'active' : ''}">BST Tree</a>
+                    <a href="map.html" class="sidebar-link ${activePage === 'map' ? 'active' : ''}">Map (STL)</a>
+                    <a href="set.html" class="sidebar-link ${activePage === 'set' ? 'active' : ''}">Set (STL)</a>
+                </div>
+                <div class="nav-divider"></div>
+                <div class="nav-group">
+                    <span class="nav-group-label">Algorithms</span>
+                    <a href="algorithms.html?tab=search" class="sidebar-link ${activePage === 'algo' && algoTab === 'search' ? 'active' : ''}">Search</a>
+                    <a href="algorithms.html?tab=sort" class="sidebar-link ${activePage === 'algo' && algoTab === 'sort' ? 'active' : ''}">Sort</a>
+                    <a href="algorithms.html?tab=hash" class="sidebar-link ${activePage === 'algo' && algoTab === 'hash' ? 'active' : ''}">Hash</a>
+                    <a href="algorithms.html?tab=graph" class="sidebar-link ${activePage === 'algo' && algoTab === 'graph' ? 'active' : ''}">Dijkstra</a>
+                </div>
+            </nav>
         </div>
 
         <div class="sidebar-footer">
-            <div style="background:var(--bg-subtle); padding:10px 12px; border-radius:8px; font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:5px; font-family:'JetBrains Mono', monospace;">
-                <div style="font-weight:700; color:var(--text-primary); margin-bottom:2px;">Complexity Guide</div>
-                <div style="display:flex; justify-content:space-between;"><span>O(1)</span><span style="color:var(--success); font-weight:600;">Constant</span></div>
-                <div style="display:flex; justify-content:space-between;"><span>O(log n)</span><span style="color:var(--accent); font-weight:600;">Logarithmic</span></div>
-                <div style="display:flex; justify-content:space-between;"><span>O(n)</span><span style="color:var(--warning); font-weight:600;">Linear</span></div>
-                <div style="display:flex; justify-content:space-between;"><span>O(n²)</span><span style="color:var(--danger); font-weight:600;">Quadratic</span></div>
+            <div class="complexity-pill-mini" title="Big-O Guide">
+                <span style="color:var(--success);font-weight:700;">O(1)</span>
+                <span style="color:var(--accent);font-weight:700;">O(log n)</span>
+                <span style="color:var(--warning);font-weight:700;">O(n)</span>
+                <span style="color:var(--danger);font-weight:700;">O(n²)</span>
             </div>
 
             <button class="theme-toggle-btn" onclick="toggleThemePanel(event)">
-                <span>Appearance & Themes</span>
+                <span>Themes</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
             </button>
 
@@ -184,4 +163,140 @@ function buildSidebarHTML(activePage) {
             </div>
         </div>
     `;
+}
+
+// ==================== LIVE C++ LINE HIGHLIGHT & STEP HISTORY PLAYER ====================
+function renderHighlightedCpp(elementId, codeStr, activeLine = -1) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (!codeStr) { el.textContent = ''; return; }
+    const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const lines = codeStr.split('\n');
+    el.innerHTML = lines.map((line, idx) => {
+        const cls = idx === activeLine ? 'code-line active' : 'code-line';
+        return `<span class="${cls}">${escapeHtml(line) || ' '}</span>`;
+    }).join('');
+}
+
+function buildStepToolbarHTML(prefix = '') {
+    const p = prefix ? prefix + '-' : '';
+    return `
+        <div class="step-toolbar">
+            <div class="step-complexity-pill">
+                <span class="step-dot"></span>
+                <span id="${p}stepDesc">Ready — run an operation to watch live steps</span>
+            </div>
+            <div class="step-replay-controls">
+                <button class="step-nav-btn" id="${p}btnStepPrev" onclick="stepPlayerStep(-1, '${prefix}')" disabled title="Previous Step">◀</button>
+                <span id="${p}stepCounter">Step 0 / 0</span>
+                <button class="step-nav-btn" id="${p}btnStepNext" onclick="stepPlayerStep(1, '${prefix}')" disabled title="Next Step">▶</button>
+                <button class="step-nav-btn" id="${p}btnStepReplay" onclick="stepPlayerReplay('${prefix}')" disabled title="Replay Operation">↻</button>
+            </div>
+        </div>
+    `;
+}
+
+function buildStageHudHTML(prefix = '', defaultBigO = 'O(1)') {
+    const p = prefix ? prefix + '-' : '';
+    return `
+        <div class="stage-complexity-hud" id="${p}stageHud">
+            <span>Complexity:</span>
+            <span class="hud-bigo" id="${p}stepBigOTag">${defaultBigO}</span>
+            <span>•</span>
+            <span class="hud-ops" id="${p}stepOpsTag">0 ops</span>
+        </div>
+    `;
+}
+
+window._stepPlayers = window._stepPlayers || {};
+
+class StepHistoryPlayer {
+    constructor(prefix = '', onApplyStep = () => {}, onDone = () => {}) {
+        this.prefix = prefix;
+        this.onApplyStep = onApplyStep;
+        this.onDone = onDone;
+        this.steps = [];
+        this.index = -1;
+        this.isPlaying = false;
+        window._stepPlayers[prefix] = this;
+    }
+
+    _el(id) {
+        const p = this.prefix ? this.prefix + '-' : '';
+        return document.getElementById(p + id);
+    }
+
+    _syncUI() {
+        const canStep = !this.isPlaying && this.steps.length > 0;
+        const prevBtn = this._el('btnStepPrev');
+        const nextBtn = this._el('btnStepNext');
+        const replayBtn = this._el('btnStepReplay');
+        const counter = this._el('stepCounter');
+        if (prevBtn) prevBtn.disabled = !canStep || this.index <= 0;
+        if (nextBtn) nextBtn.disabled = !canStep || this.index >= this.steps.length - 1;
+        if (replayBtn) replayBtn.disabled = !canStep;
+        if (counter) counter.innerText = this.steps.length > 0 ? `Step ${this.index + 1} / ${this.steps.length}` : 'Step 0 / 0';
+    }
+
+    apply(idx) {
+        if (idx < 0 || idx >= this.steps.length) return;
+        this.index = idx;
+        const s = this.steps[idx];
+        const desc = this._el('stepDesc');
+        const ops = this._el('stepOpsTag');
+        const bigO = this._el('stepBigOTag');
+        if (desc && s.desc !== undefined) desc.innerText = s.desc;
+        if (ops && s.ops !== undefined) ops.innerText = `${s.ops} ${s.ops === 1 ? 'op' : 'ops'}`;
+        if (bigO && s.bigO !== undefined) bigO.innerText = s.bigO;
+        this.onApplyStep(s, idx, this.steps.length);
+        this._syncUI();
+    }
+
+    async play(steps, stepDelayMs = 600) {
+        if (!steps || steps.length === 0) return;
+        this.steps = steps;
+        this.isPlaying = true;
+        this._syncUI();
+        for (let i = 0; i < this.steps.length; i++) {
+            this.apply(i);
+            const ms = typeof stepDelayMs === 'function' ? stepDelayMs(this.steps[i], i) : stepDelayMs;
+            if (i < this.steps.length - 1) await delay(ms);
+        }
+        this.isPlaying = false;
+        this._syncUI();
+        this.onDone();
+    }
+
+    step(delta) {
+        if (this.isPlaying || this.steps.length === 0) return;
+        this.apply(this.index + delta);
+    }
+
+    replay(stepDelayMs = 600) {
+        if (this.isPlaying || this.steps.length === 0) return;
+        this.play([...this.steps], stepDelayMs);
+    }
+
+    reset(msg = 'Ready — run an operation to watch live steps', bigO = 'O(1)') {
+        this.steps = [];
+        this.index = -1;
+        this.isPlaying = false;
+        const desc = this._el('stepDesc');
+        const ops = this._el('stepOpsTag');
+        const bigOEl = this._el('stepBigOTag');
+        if (desc) desc.innerText = msg;
+        if (ops) ops.innerText = '0 ops';
+        if (bigOEl) bigOEl.innerText = bigO;
+        this._syncUI();
+    }
+}
+
+function stepPlayerStep(delta, prefix = '') {
+    const p = window._stepPlayers[prefix];
+    if (p) p.step(delta);
+}
+
+function stepPlayerReplay(prefix = '') {
+    const p = window._stepPlayers[prefix];
+    if (p) p.replay();
 }

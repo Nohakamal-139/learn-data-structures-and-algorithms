@@ -6,18 +6,19 @@
     <title>Queue (Array) | DSA Studio</title>
     <link rel="stylesheet" href="styles.css">
     <style>
-        .queue-canvas { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-        .queue-labels-top { display: flex; justify-content: space-between; width: 380px; max-width: 100%; font-size: 11.5px; font-weight: 600; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+        :root { --queue-scale: 1; }
+        .queue-canvas { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; transform: scale(var(--queue-scale)); transform-origin: center; transition: transform 0.25s ease; }
+        .queue-labels-top { display: flex; justify-content: space-between; width: 460px; max-width: 100%; font-size: 11.5px; font-weight: 600; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
         .queue-pipe {
             display: flex; align-items: center;
             border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
-            padding: 18px 14px; margin: 52px 0; min-width: 380px; max-width: 100%; gap: 10px;
+            padding: 18px 16px; margin: 52px 0; min-width: 460px; min-height: 98px; max-width: 100%; gap: 12px;
             background: var(--bg-surface); position: relative; overflow-x: visible;
         }
         .queue-item {
-            width: 78px; height: 56px; background: var(--bg-subtle); border: 1.5px solid var(--border);
+            width: 84px; height: 58px; background: var(--bg-subtle); border: 1.5px solid var(--border);
             border-radius: 7px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px;
+            color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px;
             position: relative; flex-shrink: 0; transition: all 0.25s ease;
         }
         .item-idx { font-size: 10px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
@@ -91,6 +92,7 @@
                 </div>
 
                 <div class="board-card">
+                    <div id="stepBarMount"></div>
                     <div class="complexity-banner" id="complexityBanner">
                         <span id="complexityStepText">Tracing operation...</span>
                         <div style="display:flex; align-items:center; gap:8px;">
@@ -100,6 +102,7 @@
                     </div>
 
                     <div class="board-stage">
+                        <div class="stage-hud-mount"></div>
                         <div class="queue-canvas">
                             <div class="queue-labels-top">
                                 <span>← EXIT (Front)</span>
@@ -147,7 +150,7 @@
 
         <!-- CONCEPT & THEORY GUIDE -->
         <div class="guide-container" id="guideView">
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
                 <h3>يعني إيه Queue؟ ومبدأ FIFO</h3>
                 <p>الـ <b>Queue</b> هو هيكل بيانات مفتوح من طرفين؛ طرف للدخول اسمه <b>Rear</b> وطرف للخروج اسمه <b>Front</b>.</p>
                 <ul>
@@ -157,7 +160,7 @@
                 </ul>
             </div>
 
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
                 <h3>جدول الكومبلكسيتي (Big-O Cheat Sheet)</h3>
                 <table class="guide-table">
                     <tr><th>Operation</th><th>Time Complexity</th><th>Why?</th></tr>
@@ -168,19 +171,7 @@
                 </table>
             </div>
 
-            <div class="guide-card" style="grid-column: span 2;">
-                <h3>الفرق بين الطابور العادي والدائري (Linear vs Circular Queue)</h3>
-                <p>في المصفوفة العادية، لما بنمسح من قدام (<code>front++</code>) الأماكن الفاضية في الأول بتضيع. عشان كده بنستخدم فكرة الـ <b>Circular Queue</b> اللي بتخلي الـ <code>rear</code> يلف ويرجع يملا الأماكن الفاضية من 0 لو فضيت!</p>
-                <div style="display:flex; gap:12px; margin-top:14px; direction:ltr; align-items:center; justify-content:center; background:var(--bg-subtle); padding:18px; border-radius:8px; font-family:'JetBrains Mono'; font-size:13px;">
-                    <span style="color:var(--text-muted);">EXIT ⬅️</span>
-                    <span style="border:2px solid var(--accent); padding:8px 14px; border-radius:6px; background:var(--accent-soft); color:var(--accent);"><b>10</b> (front)</span>
-                    <span style="border:1.5px solid var(--border); padding:8px 14px; border-radius:6px; background:var(--bg-surface);"><b>20</b></span>
-                    <span style="border:2px solid var(--success); padding:8px 14px; border-radius:6px; background:var(--success-soft); color:var(--success);"><b>30</b> (rear)</span>
-                    <span style="color:var(--text-muted);">⬅️ ENTRY</span>
-                </div>
-            </div>
-
-            <div class="guide-card" style="grid-column: span 2;">
+            <div class="guide-card">
                 <h3>تطبيقات من الحياة الواقعية (Real-World Use Cases)</h3>
                 <ul>
                     <li><b>طابور الطابعة (Printer Spooler):</b> الورقة اللي تتبعت الأول تتطبع الأول.</li>
@@ -188,45 +179,86 @@
                     <li><b>طوابير الكول سنتر وحجز التذاكر:</b> أول متصل يدخل الانتظار يرد عليه الموظف الأول.</li>
                 </ul>
             </div>
+
+            <div class="guide-card">
+                <h3>المميزات والعيوب</h3>
+                <ul>
+                    <li><b>المميزات:</b> عمليات الدخول والخروج بتتم في زمن ثابت <b>O(1)</b> بالترتيب العادل (FIFO).</li>
+                    <li><b>العيوب:</b> في الطابور الخطي العادي، الأماكن المحذوفة من قدام بتضيع إلا لو استخدمنا <b>Circular Queue</b>.</li>
+                </ul>
+            </div>
+
+            <div class="guide-card guide-span-2">
+                <h3>الفرق بين الطابور العادي والدائري (Linear vs Circular Queue)</h3>
+                <p>في المصفوفة العادية، لما بنمسح من قدام (<code>front++</code>) الأماكن الفاضية في الأول بتضيع. عشان كده بنستخدم فكرة الـ <b>Circular Queue</b> اللي بتخلي الـ <code>rear</code> يلف ويرجع يملا الأماكن الفاضية من 0 لو فضيت!</p>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; direction:ltr; align-items:center; justify-content:center; background:var(--bg-subtle); padding:18px; border-radius:8px; font-family:'JetBrains Mono'; font-size:13px;">
+                    <span style="color:var(--text-muted);">EXIT ⬅️</span>
+                    <span style="border:2px solid var(--accent); padding:8px 14px; border-radius:6px; background:var(--accent-soft); color:var(--accent);"><b>10</b> (front)</span>
+                    <span style="border:1.5px solid var(--border); padding:8px 14px; border-radius:6px; background:var(--bg-surface);"><b>20</b></span>
+                    <span style="border:2px solid var(--success); padding:8px 14px; border-radius:6px; background:var(--success-soft); color:var(--success);"><b>30</b> (rear)</span>
+                    <span style="color:var(--text-muted);">⬅️ ENTRY</span>
+                </div>
+            </div>
         </div>
     </div>
 
     <script src="common.js"></script>
     <script>
         document.getElementById('appSidebar').innerHTML = buildSidebarHTML('queue');
+        document.getElementById('stepBarMount').innerHTML = buildStepToolbarHTML();
+        document.querySelector('.stage-hud-mount').innerHTML = buildStageHudHTML('', 'O(1)');
 
         let queueList = ["10", "20", "30"];
         let frontIdx = 0;
         let isAnimating = false;
 
+        const queuePlayer = new StepHistoryPlayer('', (s) => {
+            renderQueue(s.animIdx ?? -1, s.animClass ?? '', s.items, s.frontIdx);
+            if (s.trace) document.getElementById('traceLog').innerText = s.trace;
+            if (s.notes !== undefined) setInfo(s.notes, s.bigO || 'O(1)', 'O(n)', s.cpp || '', s.line ?? -1);
+        }, () => { isAnimating = false; });
+
         (async function init() {
             const data = await callCppBackend('/queue/state');
             if (data && data.items) { queueList = data.items; frontIdx = data.front || 0; }
             renderQueue();
+            renderHighlightedCpp('cppCode', document.getElementById('cppCode').innerText, -1);
         })();
 
-        function updateTelemetry() {
-            document.getElementById('statSize').innerText = queueList.length;
-            document.getElementById('statFront').innerText = queueList.length > 0 ? queueList[0] : 'none';
-            document.getElementById('statRear').innerText = queueList.length > 0 ? queueList[queueList.length - 1] : 'none';
+        function updateQueueScale(count) {
+            let scale = 1;
+            if (count <= 1) scale = 1.25;
+            else if (count === 2) scale = 1.15;
+            else if (count <= 4) scale = 1.05;
+            else scale = Math.max(0.72, 1.05 - (count - 4) * 0.06);
+            document.documentElement.style.setProperty('--queue-scale', scale);
         }
 
-        function renderQueue(animIdx = -1, animClass = '') {
-            updateTelemetry();
+        function updateTelemetry(listRef = queueList) {
+            document.getElementById('statSize').innerText = listRef.length;
+            document.getElementById('statFront').innerText = listRef.length > 0 ? listRef[0] : 'none';
+            document.getElementById('statRear').innerText = listRef.length > 0 ? listRef[listRef.length - 1] : 'none';
+        }
+
+        function renderQueue(animIdx = -1, animClass = '', listOverride = null, frontOverride = null) {
+            const viewList = listOverride || queueList;
+            const fIdx = frontOverride !== null && frontOverride !== undefined ? frontOverride : frontIdx;
+            updateQueueScale(viewList.length);
+            updateTelemetry(viewList);
             const pipe = document.getElementById('queuePipe');
             pipe.innerHTML = '';
 
-            if (queueList.length === 0) {
+            if (viewList.length === 0) {
                 pipe.innerHTML = `<span style="color:var(--text-muted); font-size:13px; margin:auto; font-family:'JetBrains Mono';">Queue is Empty (front = -1, rear = -1)</span>`;
                 return;
             }
 
-            queueList.forEach((val, idx) => {
+            viewList.forEach((val, idx) => {
                 const item = document.createElement('div');
                 item.className = 'queue-item';
                 if (idx === animIdx && animClass) item.classList.add(animClass);
 
-                const realIdx = frontIdx + idx;
+                const realIdx = fIdx + idx;
                 item.innerHTML = `<span>${val}</span><span class="item-idx">[${realIdx}]</span>`;
 
                 if (idx === 0) {
@@ -235,7 +267,7 @@
                     f.innerText = `↓ front [${realIdx}]`;
                     item.appendChild(f);
                 }
-                if (idx === queueList.length - 1) {
+                if (idx === viewList.length - 1) {
                     const r = document.createElement('div');
                     r.className = 'rear-badge';
                     r.innerText = `↑ rear [${realIdx}]`;
@@ -249,55 +281,58 @@
             if (isAnimating) return;
             const val = document.getElementById('queueInput').value.trim();
             if (!val) return;
+            isAnimating = true;
 
+            const before = [...queueList], beforeFront = frontIdx;
             const data = await callCppBackend(`/queue/enqueue?val=${encodeURIComponent(val)}`);
             if (data && data.items) { queueList = data.items; frontIdx = data.front || 0; }
             else queueList.push(val);
+            const after = [...queueList], afterFront = frontIdx;
 
-            document.getElementById('traceLog').innerText = `> enqueue("${val}") — rear = ${frontIdx + queueList.length - 1}`;
-            renderQueue(queueList.length - 1, 'queue-enq');
-            setInfo(`<b>الدخول للطابور (Enqueue):</b><br>العنصر (${val}) دخل وقف في آخر الطابور وزودنا مؤشر الـ <b>rear</b> خطوة واحدة مباشرة في زمن ثابت <b>O(1)</b>.`,
-                "O(1)", "O(n)",
-`void enqueue(string v) {
+            const cpp = `void enqueue(string v) {
     if(isfull()) return;
     if(isempty()) front = 0;
     arr[++rear] = v;
-}`);
+}`;
+            queuePlayer.play([
+                { items: before, frontIdx: beforeFront, animIdx: before.length - 1, animClass: 'queue-peek', line: 2, ops: 1, bigO: 'O(1)', desc: `Checking capacity & advancing rear pointer`, trace: `> rear++`, cpp, notes: `بنتأكد إن الطابور مش مليان ونجهز مؤشر الـ <b>rear</b>.` },
+                { items: after, frontIdx: afterFront, animIdx: after.length - 1, animClass: 'queue-enq', line: 3, ops: 1, bigO: 'O(1)', desc: `Enqueued "${val}" at rear [${afterFront + after.length - 1}] — O(1)`, trace: `> enqueue("${val}") — rear = ${afterFront + after.length - 1}`, cpp, notes: `<b>الدخول للطابور (Enqueue):</b><br>العنصر (${val}) دخل وقف في آخر الطابور مباشرة في زمن ثابت <b>O(1)</b>.` }
+            ], 420);
         }
 
         async function queueDequeue() {
             if (isAnimating || queueList.length === 0) return alert("Queue is empty!");
             isAnimating = true;
-            const removed = queueList[0];
-            renderQueue(0, 'queue-deq');
-            await delay(420);
+            const before = [...queueList], beforeFront = frontIdx;
+            const removed = before[0];
 
             const data = await callCppBackend('/queue/dequeue');
             if (data && data.items) { queueList = data.items; frontIdx = data.front || 0; }
             else { queueList.shift(); if (queueList.length === 0) frontIdx = 0; else frontIdx++; }
+            const after = [...queueList], afterFront = frontIdx;
 
-            document.getElementById('traceLog').innerText = `> dequeue() — served "${removed}"`;
-            renderQueue();
-            isAnimating = false;
-            setInfo(`<b>الخروج من الطابور (Dequeue):</b><br>أول واحد في الطابور (${removed}) خلّص خدمته ومشي! ومؤشر الـ <b>front</b> اتقدم خطوة للي بعده في زمن ثابت <b>O(1)</b>.`,
-                "O(1)", "O(n)",
-`void dequeue() {
+            const cpp = `void dequeue() {
     if(isempty()) return;
     front++;
     if(front > rear) { front = -1; rear = -1; }
-}`);
+}`;
+            queuePlayer.play([
+                { items: before, frontIdx: beforeFront, animIdx: 0, animClass: 'queue-deq', line: 1, ops: 1, bigO: 'O(1)', desc: `Serving front item "${removed}" at [${beforeFront}]`, trace: `> dequeue("${removed}")`, cpp, notes: `أول واحد في الطابور (${removed}) خلّص خدمته وهيتحرك من قدام.` },
+                { items: after, frontIdx: afterFront, animIdx: -1, animClass: '', line: 2, ops: 1, bigO: 'O(1)', desc: `Advanced front++ in constant time O(1)`, trace: `> dequeue() — served "${removed}"`, cpp, notes: `<b>الخروج من الطابور (Dequeue):</b><br>مؤشر الـ <b>front</b> اتقدم خطوة للي بعده في زمن ثابت <b>O(1)</b>.` }
+            ], 420);
         }
 
         function queueFront() {
-            if (queueList.length === 0) return alert("Queue is empty!");
-            renderQueue(0, 'queue-peek');
-            document.getElementById('traceLog').innerText = `> getFront() — "${queueList[0]}"`;
-            setInfo(`<b>معاينة أول الطابور (Front):</b><br>بصينا على أول شخص واقف قدام (${queueList[0]}) بدون ما يخرج من الطابور.`,
-                "O(1)", "O(n)",
-`string getFront() {
+            if (isAnimating || queueList.length === 0) return alert("Queue is empty!");
+            isAnimating = true;
+            const snap = [...queueList], fIdx = frontIdx;
+            const cpp = `string getFront() {
     if(isempty()) return "";
     return arr[front];
-}`);
+}`;
+            queuePlayer.play([
+                { items: snap, frontIdx: fIdx, animIdx: 0, animClass: 'queue-peek', line: 2, ops: 1, bigO: 'O(1)', desc: `Read arr[${fIdx}] = "${snap[0]}" directly — O(1)`, trace: `> getFront() — "${snap[0]}"`, cpp, notes: `<b>معاينة أول الطابور (Front):</b><br>بصينا على أول شخص واقف قدام (${snap[0]}) بدون ما يخرج من الطابور.` }
+            ], 420);
         }
 
         async function clearQueue() {
@@ -306,6 +341,7 @@
             if (data && data.items) queueList = data.items;
             else queueList = [];
             frontIdx = 0;
+            queuePlayer.reset('Queue cleared (front = -1, rear = -1)', 'O(1)');
             document.getElementById('traceLog').innerText = `> clear()`;
             renderQueue();
         }
@@ -318,18 +354,18 @@
         async function explainComplexity() {
             if (isAnimating || queueList.length === 0) return;
             isAnimating = true;
-            document.getElementById('complexityBanner').classList.add('active');
-            renderQueue(0, 'queue-peek');
-            document.getElementById('complexityStepText').innerHTML = `<b>O(1) Constant Time:</b> Both <b>arr[front]</b> and <b>arr[rear]</b> jump straight to their array index in 1 step!`;
-            document.getElementById('complexityStepBadge').innerText = `Total: 1 Step`;
-            isAnimating = false;
+            const snap = [...queueList], fIdx = frontIdx;
+            const cpp = document.getElementById('cppCode').innerText;
+            queuePlayer.play([
+                { items: snap, frontIdx: fIdx, animIdx: 0, animClass: 'queue-peek', line: 0, ops: 1, bigO: 'O(1)', desc: `O(1) Constant Time — direct jump to arr[front] / arr[rear]`, trace: `> complexity: O(1)`, cpp, notes: `<b>O(1):</b> الـ <b>front</b> والـ <b>rear</b> بيوصلوا لمكانهم في المصفوفة في خطوة واحدة مباشرة!` }
+            ], 450);
         }
 
-        function setInfo(notes, time, space, cpp) {
+        function setInfo(notes, time, space, cpp, activeLine = -1) {
             document.getElementById('taNotes').innerHTML = notes;
             document.getElementById('timeComplexity').innerText = time;
             document.getElementById('spaceComplexity').innerText = space;
-            document.getElementById('cppCode').innerText = cpp;
+            if (cpp) renderHighlightedCpp('cppCode', cpp, activeLine);
         }
 
         function downloadSampleFile() {
